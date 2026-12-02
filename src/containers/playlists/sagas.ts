@@ -31,6 +31,9 @@ import {
     createPlaylist,
     createPlaylistSuccess,
     createPlaylistFailed,
+    removePlaylist,
+    removePlaylistSuccess,
+    removePlaylistFailed,
 } from "./slice";
 
 import { Playlist, Track } from "./types";
@@ -339,6 +342,31 @@ function* removeTrackSaga(
     }
 }
 
+interface RemovePlaylistRequest {
+    uris: string[];
+}
+
+
+function requestRemovePlaylist(
+    accessToken: string,
+    playlistId: string
+): Promise<AxiosResponse<void>> {
+    const playlistUri = `spotify:playlist:${playlistId}`;
+
+    return axios.delete<void>(
+        "https://api.spotify.com/v1/me/library",
+        {
+            params: {
+                uris: playlistUri
+            },
+            headers: {
+                Authorization: `Bearer ${accessToken}`
+            }
+        }
+    );
+}
+
+
 
 
 interface AddPlaylistItemsRequest {
@@ -492,6 +520,42 @@ function* createPlaylistSaga(
     }
 }
 
+function* removePlaylistSaga(
+    action: ReturnType<typeof removePlaylist>
+): SagaIterator {
+    try {
+        const accessToken: string | undefined = yield select(
+            selectAccessToken
+        );
+
+        if (!accessToken) {
+            yield put(
+                removePlaylistFailed({
+                    message: "No access token available. Please sign in again."
+                })
+            );
+            return;
+        }
+
+        yield call(
+            requestRemovePlaylist,
+            accessToken,
+            action.payload
+        );
+
+        yield put(removePlaylistSuccess(action.payload));
+
+    } catch (error: unknown) {
+        const message = axios.isAxiosError(error)
+            ? error.response?.data?.error?.message ?? error.message
+            : error instanceof Error
+                ? error.message
+                : "Failed to remove playlist";
+
+        yield put(removePlaylistFailed({ message }));
+    }
+}
+
 
 
 
@@ -502,6 +566,7 @@ export default function* playlistsSaga(): SagaIterator {
     yield takeLatest(removeTrack.type, removeTrackSaga);
 
     yield takeLeading(createPlaylist.type, createPlaylistSaga);
+    yield takeLeading(removePlaylist.type, removePlaylistSaga);
 
     yield takeLeading(addTrack.type, addTrackSaga);
 }

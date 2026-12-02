@@ -1,5 +1,5 @@
 
-import { FC, ReactElement } from "react";
+import { FC, ReactElement, useEffect, useState } from "react";
 
 import {
     Alert,
@@ -7,7 +7,14 @@ import {
     Box,
     Button,
     CircularProgress,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogContentText,
+    DialogTitle,
+    IconButton,
     List,
+    ListItem,
     ListItemButton,
     ListItemAvatar,
     ListItemText,
@@ -15,6 +22,7 @@ import {
 } from "@mui/material";
 
 import AddIcon from "@mui/icons-material/Add";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlineRounded";
 
 import { Playlist } from "../../types";
 
@@ -22,9 +30,13 @@ interface PlaylistSidebarProps {
     playlists: Playlist[];
     selectedPlaylistId: string | null;
     onSelectPlaylist: (playlistId: string) => void;
-    isLoading: boolean;
-    error?: string;
     onCreatePlaylist: () => void;
+    onRemovePlaylist: (playlistId: string) => void;
+    isLoading: boolean;
+    isRemoving: boolean;
+    removeError?: string;
+    removeSucceeded: boolean;
+    error?: string;
 }
 
 const PlaylistSidebar: FC<PlaylistSidebarProps> = ({
@@ -32,9 +44,40 @@ const PlaylistSidebar: FC<PlaylistSidebarProps> = ({
     selectedPlaylistId,
     onSelectPlaylist,
     onCreatePlaylist,
+    onRemovePlaylist,
     isLoading,
+    isRemoving,
+    removeError,
+    removeSucceeded,
     error
 }): ReactElement => {
+    const [playlistToRemove, setPlaylistToRemove] =
+        useState<Playlist | null>(null);
+
+    useEffect(() => {
+        if (removeSucceeded) {
+            setPlaylistToRemove(null);
+        }
+    }, [removeSucceeded]);
+
+    const handleOpenRemoveDialog = (playlist: Playlist): void => {
+        setPlaylistToRemove(playlist);
+    };
+
+    const handleCloseRemoveDialog = (): void => {
+        if (!isRemoving) {
+            setPlaylistToRemove(null);
+        }
+    };
+
+    const handleConfirmRemove = (): void => {
+        if (!playlistToRemove || isRemoving) {
+            return;
+        }
+
+        onRemovePlaylist(playlistToRemove.id);
+    };
+
     return (
         <Box
             component="aside"
@@ -96,67 +139,154 @@ const PlaylistSidebar: FC<PlaylistSidebarProps> = ({
             {!isLoading && !error && playlists.length > 0 && (
                 <List disablePadding aria-label="Your playlists">
                     {playlists.map((playlist) => {
-                        const isSelected = selectedPlaylistId === playlist.id;
+                        const isSelected =
+                            selectedPlaylistId === playlist.id;
 
                         return (
-                            <ListItemButton
+                            <ListItem
                                 key={playlist.id}
-                                component="button"
-                                selected={isSelected}
-                                onClick={() => onSelectPlaylist(playlist.id)}
-                                aria-current={isSelected ? "page" : undefined}
-                                sx={{
-                                    px: 2,
-                                    py: 1,
-                                    textAlign: "left",
-                                    "&.Mui-selected": {
-                                        backgroundColor: "action.selected"
-                                    },
-                                    "&.Mui-selected:hover": {
-                                        backgroundColor: "action.selected"
-                                    }
-                                }}
-                            >
-                                <ListItemAvatar sx={{ minWidth: 56 }}>
-                                    <Avatar
-                                        variant="rounded"
-                                        src={playlist.imageUrl ?? undefined}
-                                        alt=""
+                                disablePadding
+                                secondaryAction={
+                                    <IconButton
+                                        edge="end"
+                                        aria-label={`Remove ${playlist.name}`}
+                                        title={`Remove ${playlist.name}`}
+                                        onClick={() =>
+                                            handleOpenRemoveDialog(playlist)
+                                        }
+                                        disabled={isRemoving}
                                         sx={{
-                                            width: 44,
-                                            height: 44,
-                                            bgcolor: "action.disabledBackground"
+                                            mr: 1,
+                                            color: "error.main",
+                                            minWidth: 44,
+                                            minHeight: 44,
+                                            "&:hover": {
+                                                color: "error.dark",
+                                                backgroundColor: "action.hover"
+                                            }
                                         }}
                                     >
-                                        ♪
-                                    </Avatar>
-                                </ListItemAvatar>
-
-                                <ListItemText
-                                    primary={playlist.name}
-                                    secondary={`${playlist.trackCount} tracks`}
-                                    slotProps={{
-                                        primary: {
-                                            noWrap: true,
-                                            sx: {
-                                                fontWeight: isSelected ? 600 : 400
-                                            }
+                                        <DeleteOutlineIcon />
+                                    </IconButton>
+                                }
+                            >
+                                <ListItemButton
+                                    selected={isSelected}
+                                    onClick={() =>
+                                        onSelectPlaylist(playlist.id)
+                                    }
+                                    aria-current={
+                                        isSelected ? "page" : undefined
+                                    }
+                                    sx={{
+                                        px: 2,
+                                        py: 1,
+                                        pr: 7,
+                                        textAlign: "left",
+                                        "&.Mui-selected": {
+                                            backgroundColor: "action.selected"
                                         },
-                                        secondary: {
-                                            noWrap: true,
-                                            sx: {
-                                                color: "#B3B3B3",
-                                                fontWeight: 500,
-                                                opacity: 1
-                                            }
+                                        "&.Mui-selected:hover": {
+                                            backgroundColor: "action.selected"
                                         }
                                     }}
-                                />
-                            </ListItemButton>
+                                >
+                                    <ListItemAvatar sx={{ minWidth: 56 }}>
+                                        <Avatar
+                                            variant="rounded"
+                                            src={playlist.imageUrl ?? undefined}
+                                            alt=""
+                                            sx={{
+                                                width: 44,
+                                                height: 44,
+                                                bgcolor: "action.disabledBackground"
+                                            }}
+                                        >
+                                            ♪
+                                        </Avatar>
+                                    </ListItemAvatar>
+
+                                    <ListItemText
+                                        primary={playlist.name}
+                                        secondary={`${playlist.trackCount} tracks`}
+                                        slotProps={{
+                                            primary: {
+                                                noWrap: true,
+                                                sx: {
+                                                    fontWeight: isSelected ? 600 : 400
+                                                }
+                                            },
+                                            secondary: {
+                                                noWrap: true,
+                                                sx: {
+                                                    color: "text.secondary",
+                                                    fontWeight: 500
+                                                }
+                                            }
+                                        }}
+                                    />
+                                </ListItemButton>
+                            </ListItem>
                         );
                     })}
                 </List>
             )}
+
+            <Dialog
+                open={Boolean(playlistToRemove)}
+                onClose={handleCloseRemoveDialog}
+                fullWidth
+                maxWidth="xs"
+                aria-labelledby="remove-playlist-title"
+                aria-describedby="remove-playlist-description"
+            >
+                <DialogTitle id="remove-playlist-title">
+                    Remove playlist?
+                </DialogTitle>
+
+                <DialogContent>
+                    <DialogContentText id="remove-playlist-description">
+                        Are you sure you want to remove{" "}
+                        <strong>{playlistToRemove?.name}</strong> from your
+                        library? This action cannot be undone from this screen.
+                        Your individual songs will not be deleted from Spotify.
+                    </DialogContentText>
+
+                    {removeError && (
+                        <Alert severity="error" sx={{ mt: 2 }}>
+                            {removeError}
+                        </Alert>
+                    )}
+                </DialogContent>
+
+                <DialogActions sx={{ px: 3, pb: 2 }}>
+                    <Button
+                        onClick={handleCloseRemoveDialog}
+                        disabled={isRemoving}
+                        color="inherit"
+                        sx={{ minHeight: 44 }}
+                    >
+                        Cancel
+                    </Button>
+
+                    <Button
+                        onClick={handleConfirmRemove}
+                        color="error"
+                        variant="contained"
+                        disabled={isRemoving}
+                        startIcon={
+                            isRemoving ? (
+                                <CircularProgress size={16} color="inherit" />
+                            ) : (
+                                <DeleteOutlineIcon />
+                            )
+                        }
+                        sx={{ minHeight: 44 }}
+                    >
+                        {isRemoving ? "Removing..." : "Remove playlist"}
+                    </Button>
+                </DialogActions>
+            </Dialog>
         </Box>
     );
 };

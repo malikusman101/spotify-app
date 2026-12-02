@@ -1,14 +1,26 @@
 
-import { FC, FormEvent, ReactElement, useEffect, useState } from "react";
+import {
+    FC,
+    FormEvent,
+    ReactElement,
+    useEffect,
+    useId,
+    useState
+} from "react";
 
 import {
     Alert,
+    Box,
     Button,
+    CircularProgress,
     Dialog,
     DialogActions,
     DialogContent,
     DialogTitle,
-    TextField
+    TextField,
+    Typography,
+    useMediaQuery,
+    useTheme
 } from "@mui/material";
 
 interface CreatePlaylistDialogProps {
@@ -22,6 +34,9 @@ interface CreatePlaylistDialogProps {
     }) => void;
 }
 
+const MAX_NAME_LENGTH = 100;
+const MAX_DESCRIPTION_LENGTH = 300;
+
 const CreatePlaylistDialog: FC<CreatePlaylistDialogProps> = ({
     open,
     isCreating,
@@ -32,6 +47,13 @@ const CreatePlaylistDialog: FC<CreatePlaylistDialogProps> = ({
     const [name, setName] = useState("");
     const [description, setDescription] = useState("");
 
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+
+    const id = useId();
+    const nameHelperId = `${id}-name-helper`;
+    const descriptionHelperId = `${id}-description-helper`;
+
     useEffect(() => {
         if (open) {
             setName("");
@@ -40,7 +62,6 @@ const CreatePlaylistDialog: FC<CreatePlaylistDialogProps> = ({
     }, [open]);
 
     const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
-        debugger
         event.preventDefault();
 
         const trimmedName = name.trim();
@@ -67,59 +88,102 @@ const CreatePlaylistDialog: FC<CreatePlaylistDialogProps> = ({
             onClose={handleClose}
             fullWidth
             maxWidth="sm"
-            aria-labelledby="create-playlist-title"
+            fullScreen={isMobile}
+            aria-labelledby={`${id}-title`}
+            aria-describedby={`${id}-description`}
         >
-            <form onSubmit={handleSubmit}>
-                <DialogTitle id="create-playlist-title">
-                    Create a playlist
+            <Box component="form" onSubmit={handleSubmit}>
+                <DialogTitle
+                    id={`${id}-title`}
+                    sx={{ pt: 3, px: 3, pb: 1 }}
+                >
+                    <Typography variant="h5"
+                        component="span"
+                        sx={{ fontWeight: 700 }}
+                    >
+                        Create a playlist
+                    </Typography>
                 </DialogTitle>
 
-                <DialogContent>
+                <DialogContent sx={{ px: 3, pt: 1 }}>
+                    <Typography
+                        id={`${id}-description`}
+                        variant="body2"
+                        color="text.secondary"
+                        sx={{ mb: 3 }}
+                    >
+                        Give your playlist a name and, if you like, add a
+                        description. You can change these details later.
+                    </Typography>
+
                     {error && (
-                        <Alert severity="error" sx={{ mb: 2 }}>
+                        <Alert
+                            severity="error"
+                            role="alert"
+                            sx={{ mb: 2 }}
+                        >
                             {error}
                         </Alert>
                     )}
 
                     <TextField
-                        autoFocus
+                        autoFocus={!isMobile}
                         required
                         fullWidth
-                        margin="normal"
                         label="Playlist name"
+                        placeholder="My favorite songs"
                         value={name}
                         onChange={(event) => setName(event.target.value)}
+                        disabled={isCreating}
                         slotProps={{
                             htmlInput: {
-                                maxLength: 100
+                                maxLength: MAX_NAME_LENGTH,
+                                "aria-describedby": nameHelperId
+                            },
+                            formHelperText: {
+                                id: nameHelperId
                             }
                         }}
-                        helperText={`${name.length}/100 characters`}
-                        disabled={isCreating}
+                        helperText={`${name.length}/${MAX_NAME_LENGTH} characters`}
+                        sx={{ mb: 2 }}
                     />
 
                     <TextField
                         fullWidth
                         multiline
                         minRows={3}
-                        margin="normal"
-                        label="Description (optional)"
+                        label="Description"
+                        placeholder="What's this playlist about?"
                         value={description}
-                        onChange={(event) => setDescription(event.target.value)}
+                        onChange={(event) =>
+                            setDescription(event.target.value)
+                        }
+                        disabled={isCreating}
                         slotProps={{
                             htmlInput: {
-                                maxLength: 300
+                                maxLength: MAX_DESCRIPTION_LENGTH,
+                                "aria-describedby": descriptionHelperId
+                            },
+                            formHelperText: {
+                                id: descriptionHelperId
                             }
                         }}
-                        helperText={`${description.length}/300 characters`}
-                        disabled={isCreating}
+                        helperText={`${description.length}/${MAX_DESCRIPTION_LENGTH} characters`}
                     />
                 </DialogContent>
 
-                <DialogActions sx={{ px: 3, pb: 2 }}>
+                <DialogActions
+                    sx={{
+                        px: 3,
+                        py: 2.5,
+                        gap: 1
+                    }}
+                >
                     <Button
                         onClick={handleClose}
                         disabled={isCreating}
+                        color="inherit"
+                        sx={{ minHeight: 44 }}
                     >
                         Cancel
                     </Button>
@@ -128,11 +192,23 @@ const CreatePlaylistDialog: FC<CreatePlaylistDialogProps> = ({
                         type="submit"
                         variant="contained"
                         disabled={!name.trim() || isCreating}
+                        startIcon={
+                            isCreating ? (
+                                <CircularProgress
+                                    size={16}
+                                    color="inherit"
+                                />
+                            ) : undefined
+                        }
+                        sx={{
+                            minHeight: 44,
+                            minWidth: 120
+                        }}
                     >
-                        {isCreating ? "Creating..." : "Create"}
+                        {isCreating ? "Creating..." : "Create playlist"}
                     </Button>
                 </DialogActions>
-            </form>
+            </Box>
         </Dialog>
     );
 };
