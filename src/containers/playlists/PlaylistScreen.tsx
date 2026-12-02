@@ -22,11 +22,13 @@ import {
     selectRemoveTrackStatus,
     selectRemoveTrackError,
     selectCreatePlaylistStatus,
-    selectCreatePlaylistError
+    selectCreatePlaylistError,
+    selectRemovePlaylistStatus,
+    selectRemovePlaylistError,
 } from "./selectors";
 
 import {
-    removeTrack, selectPlaylist, createPlaylist,
+    removeTrack, selectPlaylist, createPlaylist, removePlaylist
 } from "./slice";
 
 import PlaylistSidebar from "./components/PlaylistSidebar";
@@ -53,9 +55,13 @@ const PlaylistScreen: FC = (): ReactElement => {
     const removeTrackStatus = useSelector(selectRemoveTrackStatus);
     const removeTrackError = useSelector(selectRemoveTrackError);
 
-
+    // create playlist 
     const createPlaylistStatus = useSelector(selectCreatePlaylistStatus);
     const createPlaylistError = useSelector(selectCreatePlaylistError);
+
+    // remove playlist 
+    const removePlaylistStatus = useSelector(selectRemovePlaylistStatus);
+    const removePlaylistError = useSelector(selectRemovePlaylistError);
 
     const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
 
@@ -87,6 +93,10 @@ const PlaylistScreen: FC = (): ReactElement => {
     const handleCloseCreateDialog = (): void => {
         setIsCreateDialogOpen(false);
     };
+
+    const handleRemovePlaylist = (playlistId: string): void => {
+        dispatch(removePlaylist(playlistId));
+    };
     return (
         <Box
             sx={{
@@ -111,16 +121,27 @@ const PlaylistScreen: FC = (): ReactElement => {
                     selectedPlaylistId={selectedPlaylistId}
                     onSelectPlaylist={handleSelectPlaylist}
                     onCreatePlaylist={handleOpenCreateDialog}
+                    onRemovePlaylist={handleRemovePlaylist}
                     isLoading={playlistsStatus === RequestStatus.PENDING}
                     error={
                         playlistsStatus === RequestStatus.ERROR
                             ? playlistsError
                             : undefined
                     }
+                    isRemoving={
+                        removePlaylistStatus === RequestStatus.PENDING
+                    }
+                    removeError={
+                        removePlaylistStatus === RequestStatus.ERROR
+                            ? removePlaylistError
+                            : undefined
+                    }
+                    removeSucceeded={
+                        removePlaylistStatus === RequestStatus.SUCCESS
+                    }
                 />
             </Box>
 
-            {/* Main content */}
             <Box
                 component="main"
                 sx={{
@@ -129,12 +150,10 @@ const PlaylistScreen: FC = (): ReactElement => {
                     p: { xs: 2, sm: 3, md: 4 }
                 }}
             >
-                {/* Search section */}
                 <Box sx={{ mb: 4 }}>
                     <SearchContainer />
                 </Box>
 
-                {/* No playlist selected */}
                 {!selectedPlaylist && (
                     <Box sx={{ textAlign: "center", py: 6 }}>
                         <Typography

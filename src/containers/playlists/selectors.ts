@@ -22,17 +22,17 @@ export const selectPlaylistsError = createSelector(
 export const selectSelectedPlaylistId = createSelector(
     selectPlaylistsState,
     (playlists) => playlists.selectedPlaylistId
-  );
-  
-  export const selectSelectedPlaylist = createSelector(
+);
+
+export const selectSelectedPlaylist = createSelector(
     selectPlaylistsState,
     (playlists) =>
-      playlists.items.find(
-        (playlist) => playlist.id === playlists.selectedPlaylistId
-      ) ?? null
-  );
+        playlists.items.find(
+            (playlist) => playlist.id === playlists.selectedPlaylistId
+        ) ?? null
+);
 
-  export const selectPlaylistTracksStatus = createSelector(
+export const selectPlaylistTracksStatus = createSelector(
     selectPlaylistsState,
     (playlists) => playlists.tracksStatus
 );
@@ -68,3 +68,9 @@ export const selectCreatePlaylistStatus = (state: RootState) =>
 
 export const selectCreatePlaylistError = (state: RootState) =>
     state.playlists.createPlaylistError;
+
+export const selectRemovePlaylistStatus = (state: RootState) =>
+    state.playlists.removePlaylistStatus;
+
+export const selectRemovePlaylistError = (state: RootState) =>
+    state.playlists.removePlaylistError;
