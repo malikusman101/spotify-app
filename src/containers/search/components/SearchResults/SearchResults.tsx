@@ -1,0 +1,235 @@
+
+import { FC, ReactElement } from "react";
+
+import {
+    Alert,
+    Avatar,
+    Box,
+    Button,
+    CircularProgress,
+    Paper,
+    Typography
+} from "@mui/material";
+
+import { Track } from "../../../playlists/types";
+
+interface SearchResultsProps {
+    tracks: Track[];
+    isLoading: boolean;
+    error?: string;
+    hasSearched: boolean;
+
+    // Pagination
+    hasMore: boolean;
+    isLoadingMore: boolean;
+    loadMoreError?: string;
+    onLoadMore: () => void;
+
+    // Adding tracks
+    onAddTrack: (trackUri: string) => void;
+    isAddingTrack: boolean;
+    canAddTracks: boolean;
+}
+
+const SearchResults: FC<SearchResultsProps> = ({
+    tracks,
+    isLoading,
+    error,
+    hasSearched,
+    hasMore,
+    isLoadingMore,
+    loadMoreError,
+    onLoadMore,
+    onAddTrack,
+    isAddingTrack,
+    canAddTracks
+}): ReactElement => {
+    if (isLoading) {
+        return (
+            <Box
+                role="status"
+                aria-live="polite"
+                sx={{
+                    display: "flex",
+                    justifyContent: "center",
+                    py: 4
+                }}
+            >
+                <CircularProgress aria-label="Searching tracks" />
+            </Box>
+        );
+    }
+
+    if (error) {
+        return (
+            <Alert severity="error" role="alert">
+                {error}
+            </Alert>
+        );
+    }
+
+    if (!hasSearched) {
+        return (
+            <Typography color="text.secondary">
+                Search for a track to see results.
+            </Typography>
+        );
+    }
+
+    if (tracks.length === 0) {
+        return (
+            <Typography color="text.secondary">
+                No tracks found. Try another search.
+            </Typography>
+        );
+    }
+
+    return (
+        <Box
+            component="section"
+            aria-label="Track search results"
+            sx={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 2
+            }}
+        >
+            <Box
+                component="ul"
+                sx={{
+                    listStyle: "none",
+                    p: 0,
+                    m: 0,
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 1
+                }}
+            >
+                {tracks.map(track => (
+                    <Paper
+                        component="li"
+                        key={track.uri}
+                        elevation={1}
+                        sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 2,
+                            p: 2,
+                            minWidth: 0
+                        }}
+                    >
+                        <Avatar
+                            variant="rounded"
+                            src={track.imageUrl ?? undefined}
+                            alt=""
+                            sx={{
+                                width: 52,
+                                height: 52,
+                                flexShrink: 0
+                            }}
+                        >
+                            {track.name.charAt(0)}
+                        </Avatar>
+
+                        <Box sx={{ minWidth: 0, flex: 1 }}>
+                            <Typography
+                                variant="body1"
+                                sx={{
+                                    fontWeight: 600
+                                }}
+                                noWrap
+                            >
+                                {track.name}
+                            </Typography>
+
+                            <Typography
+                                variant="body2"
+                                color="text.secondary"
+                                noWrap
+                            >
+                                {track.artists.join(", ")}
+                            </Typography>
+
+                            <Typography
+                                variant="caption"
+                                color="text.secondary"
+                                noWrap
+                            >
+                                {track.albumName}
+                            </Typography>
+                        </Box>
+
+                        <Button
+                            variant="contained"
+                            size="small"
+                            onClick={() => onAddTrack(track.uri)}
+                            disabled={!canAddTracks || isAddingTrack}
+                            aria-label={`Add ${track.name} to selected playlist`}
+                            sx={{
+                                flexShrink: 0,
+                                minWidth: 64
+                            }}
+                        >
+                            {isAddingTrack ? (
+                                <CircularProgress
+                                    size={18}
+                                    color="inherit"
+                                    aria-label="Adding track"
+                                />
+                            ) : (
+                                "Add"
+                            )}
+                        </Button>
+                    </Paper>
+                ))}
+            </Box>
+
+            {loadMoreError && (
+                <Alert severity="error" role="alert">
+                    {loadMoreError}
+                </Alert>
+            )}
+
+            {hasMore && (
+                <Box
+                    sx={{
+                        display: "flex",
+                        justifyContent: "center"
+                    }}
+                >
+                    <Button
+                        variant="outlined"
+                        onClick={onLoadMore}
+                        disabled={isLoadingMore}
+                        aria-label="Load more search results"
+                    >
+                        {isLoadingMore ? (
+                            <>
+                                <CircularProgress
+                                    size={18}
+                                    sx={{ mr: 1 }}
+                                    aria-label="Loading more tracks"
+                                />
+                                Loading...
+                            </>
+                        ) : (
+                            "Load more"
+                        )}
+                    </Button>
+                </Box>
+            )}
+
+            {!hasMore && tracks.length > 0 && (
+                <Typography
+                    color="text.secondary"
+                    variant="body2"
+                    sx={{ textAlign: "center" }}
+                >
+                    You've reached the end of the search results.
+                </Typography>
+            )}
+        </Box>
+    );
+};
+
+export default SearchResults;
