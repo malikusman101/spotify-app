@@ -56,3 +56,15 @@ export const selectRemoveTrackError = createSelector(
     selectPlaylistsState,
     (playlists) => playlists.removeTrackError
 );
+
+export const selectAddTrackStatus = (state: RootState) =>
+    state.playlists.addTrackStatus;
+
+export const selectAddTrackError = (state: RootState) =>
+    state.playlists.addTrackError;
+
+export const selectCreatePlaylistStatus = (state: RootState) =>
+    state.playlists.createPlaylistStatus;
+
+export const selectCreatePlaylistError = (state: RootState) =>
+    state.playlists.createPlaylistError;

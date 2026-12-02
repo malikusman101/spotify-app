@@ -5,6 +5,7 @@ import {
     Alert,
     Avatar,
     Box,
+    Button,
     CircularProgress,
     List,
     ListItemButton,
@@ -12,6 +13,8 @@ import {
     ListItemText,
     Typography
 } from "@mui/material";
+
+import AddIcon from "@mui/icons-material/Add";
 
 import { Playlist } from "../../types";
 
@@ -21,12 +24,14 @@ interface PlaylistSidebarProps {
     onSelectPlaylist: (playlistId: string) => void;
     isLoading: boolean;
     error?: string;
+    onCreatePlaylist: () => void;
 }
 
 const PlaylistSidebar: FC<PlaylistSidebarProps> = ({
     playlists,
     selectedPlaylistId,
     onSelectPlaylist,
+    onCreatePlaylist,
     isLoading,
     error
 }): ReactElement => {
@@ -50,6 +55,21 @@ const PlaylistSidebar: FC<PlaylistSidebarProps> = ({
             >
                 Your Library
             </Typography>
+
+            <Button
+                variant="outlined"
+                startIcon={<AddIcon />}
+                onClick={onCreatePlaylist}
+                fullWidth
+                sx={{
+                    mx: 2,
+                    mb: 2,
+                    width: "auto",
+                    minHeight: 44
+                }}
+            >
+                Create playlist
+            </Button>
 
             {isLoading && (
                 <Box

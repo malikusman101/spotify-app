@@ -11,12 +11,20 @@ interface PlaylistsState {
     selectedPlaylistId: string | null;
 
 
+
     tracks: Track[];
     tracksStatus: RequestStatus;
     tracksError?: string;
 
     removeTrackStatus: RequestStatus;
     removeTrackError?: string;
+
+    addTrackStatus: RequestStatus;
+    addTrackError?: string;
+
+    createPlaylistStatus: RequestStatus;
+    createPlaylistError?: string;
+
 }
 
 const initialState: PlaylistsState = {
@@ -30,7 +38,14 @@ const initialState: PlaylistsState = {
     tracksError: undefined,
 
     removeTrackStatus: RequestStatus.IDLE,
-    removeTrackError: undefined
+    removeTrackError: undefined,
+
+    addTrackStatus: RequestStatus.IDLE,
+    addTrackError: undefined,
+
+
+    createPlaylistStatus: RequestStatus.IDLE,
+    createPlaylistError: undefined,
 };
 
 const playlistsSlice = createSlice({
@@ -103,6 +118,58 @@ const playlistsSlice = createSlice({
         },
 
 
+
+        addTrack: (state, action: PayloadAction<string>) => {
+            state.addTrackStatus = RequestStatus.PENDING;
+            state.addTrackError = undefined;
+        },
+
+        addTrackSuccess: (state) => {
+            state.addTrackStatus = RequestStatus.SUCCESS;
+            state.addTrackError = undefined;
+        },
+
+        addTrackFailed: (state, action: PayloadAction<ErrorPayload>) => {
+            state.addTrackStatus = RequestStatus.ERROR;
+            state.addTrackError = action.payload.message;
+        },
+
+        createPlaylist: (
+            state,
+            _action: PayloadAction<{
+                name: string;
+                description: string;
+            }>
+        ) => {
+            state.createPlaylistStatus = RequestStatus.PENDING;
+            state.createPlaylistError = undefined;
+        },
+        
+        createPlaylistSuccess: (
+            state,
+            action: PayloadAction<Playlist>
+        ) => {
+            state.createPlaylistStatus = RequestStatus.SUCCESS;
+            state.createPlaylistError = undefined;
+        
+            state.items.unshift(action.payload);
+        
+            state.selectedPlaylistId = action.payload.id;
+        
+            state.tracks = [];
+            state.tracksStatus = RequestStatus.IDLE;
+            state.tracksError = undefined;
+        },
+        
+        createPlaylistFailed: (
+            state,
+            action: PayloadAction<ErrorPayload>
+        ) => {
+            state.createPlaylistStatus = RequestStatus.ERROR;
+            state.createPlaylistError = action.payload.message;
+        },
+
+
     }
 });
 
@@ -116,7 +183,13 @@ export const {
     fetchPlaylistTracksFailed,
     removeTrack,
     removeTrackSuccess,
-    removeTrackFailed
+    removeTrackFailed,
+    addTrack,
+    addTrackSuccess,
+    addTrackFailed,
+    createPlaylist,
+createPlaylistSuccess,
+createPlaylistFailed,
 
 } = playlistsSlice.actions;
 

@@ -4,10 +4,12 @@ import {
     call,
     put,
     select,
-    takeLatest
+    takeLatest,
+    takeLeading
 } from "@redux-saga/core/effects";
 
 import { SagaIterator } from "redux-saga";
+
 
 import { selectAccessToken } from "../auth/selectors";
 import { selectSelectedPlaylistId } from "./selectors";
@@ -22,7 +24,13 @@ import {
     fetchPlaylistTracksFailed,
     removeTrack,
     removeTrackSuccess,
-    removeTrackFailed
+    removeTrackFailed,
+    addTrack,
+    addTrackSuccess,
+    addTrackFailed,
+    createPlaylist,
+    createPlaylistSuccess,
+    createPlaylistFailed,
 } from "./slice";
 
 import { Playlist, Track } from "./types";
@@ -59,6 +67,28 @@ interface SpotifyTrack {
             url: string;
         }[];
     } | null;
+}
+
+
+interface CreatePlaylistRequest {
+    name: string;
+    description: string;
+    public: boolean;
+}
+
+interface SpotifyCreatedPlaylist {
+    id: string;
+    name: string;
+    description: string | null;
+    images: {
+        url: string;
+    }[];
+    tracks?: {
+        total: number;
+    };
+    items?: {
+        total: number;
+    };
 }
 
 interface SpotifyPlaylistItem {
@@ -309,9 +339,169 @@ function* removeTrackSaga(
     }
 }
 
+
+
+interface AddPlaylistItemsRequest {
+    uris: string[];
+}
+
+function requestCreatePlaylist(
+    accessToken: string,
+    playlistData: CreatePlaylistRequest
+): Promise<AxiosResponse<SpotifyCreatedPlaylist>> {
+    return axios.post<SpotifyCreatedPlaylist>(
+        "https://api.spotify.com/v1/me/playlists",
+        playlistData,
+        {
+            headers: {
+                Authorization: `Bearer ${accessToken}`,
+                "Content-Type": "application/json"
+            }
+        }
+    );
+}
+
+function requestAddPlaylistItem(
+    playlistId: string,
+    accessToken: string,
+    uri: string
+) {
+    const body: AddPlaylistItemsRequest = {
+        uris: [uri]
+    };
+
+    return axios.post(
+        `https://api.spotify.com/v1/playlists/${playlistId}/items`,
+        body,
+        {
+            headers: {
+                Authorization: `Bearer ${accessToken}`,
+                "Content-Type": "application/json"
+            }
+        }
+    );
+}
+
+function* addTrackSaga(
+    action: ReturnType<typeof addTrack>
+): SagaIterator {
+    try {
+        const accessToken: string | undefined = yield select(
+            selectAccessToken
+        );
+
+        const playlistId: string | null = yield select(
+            selectSelectedPlaylistId
+        );
+
+        if (!accessToken) {
+            yield put(
+                addTrackFailed({
+                    message: "No access token available. Please sign in again."
+                })
+            );
+            return;
+        }
+
+        if (!playlistId) {
+            yield put(
+                addTrackFailed({
+                    message: "Please select a playlist before adding tracks."
+                })
+            );
+            return;
+        }
+
+        yield call(
+            requestAddPlaylistItem,
+            playlistId,
+            accessToken,
+            action.payload
+        );
+
+        yield put(addTrackSuccess());
+
+        // Refresh the selected playlist's tracks and playlist metadata.
+        yield put(fetchPlaylistTracks());
+        yield put(fetchPlaylists());
+
+    } catch (error: unknown) {
+        const message = axios.isAxiosError(error)
+            ? error.response?.data?.error?.message ?? error.message
+            : error instanceof Error
+                ? error.message
+                : "Failed to add track";
+
+        yield put(addTrackFailed({ message }));
+    }
+}
+
+function* createPlaylistSaga(
+    action: ReturnType<typeof createPlaylist>
+): SagaIterator {
+    try {
+        const accessToken: string | undefined = yield select(
+            selectAccessToken
+        );
+
+        if (!accessToken) {
+            yield put(
+                createPlaylistFailed({
+                    message: "No access token available. Please sign in again."
+                })
+            );
+            return;
+        }
+
+        const response: AxiosResponse<SpotifyCreatedPlaylist> = yield call(
+            requestCreatePlaylist,
+            accessToken,
+            {
+                name: action.payload.name.trim(),
+                description: action.payload.description.trim(),
+                public: false
+            }
+        );
+
+        const spotifyPlaylist = response.data;
+
+        const newPlaylist: Playlist = {
+            id: spotifyPlaylist.id,
+            name: spotifyPlaylist.name,
+            description: spotifyPlaylist.description ?? "",
+            imageUrl: spotifyPlaylist.images?.[0]?.url ?? null,
+            trackCount:
+                spotifyPlaylist.tracks?.total ??
+                spotifyPlaylist.items?.total ??
+                0
+        };
+
+        yield put(createPlaylistSuccess(newPlaylist));
+
+        // Load the newly created playlist's tracks.
+        yield put(fetchPlaylistTracks());
+
+    } catch (error: unknown) {
+        const message = axios.isAxiosError(error)
+            ? error.response?.data?.error?.message ?? error.message
+            : error instanceof Error
+                ? error.message
+                : "Failed to create playlist";
+
+        yield put(createPlaylistFailed({ message }));
+    }
+}
+
+
+
+
 export default function* playlistsSaga(): SagaIterator {
     yield takeLatest(fetchPlaylists.type, fetchPlaylistsSaga);
     yield takeLatest(selectPlaylist.type, selectPlaylistSaga);
     yield takeLatest(fetchPlaylistTracks.type, fetchPlaylistTracksSaga);
     yield takeLatest(removeTrack.type, removeTrackSaga);
+
+    yield takeLeading(createPlaylist.type, createPlaylistSaga);
+
+    yield takeLeading(addTrack.type, addTrackSaga);
 }
