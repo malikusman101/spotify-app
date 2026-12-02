@@ -16,6 +16,7 @@ import {
 
 import { fetchPlaylists } from "./containers/playlists/slice";
 import { RequestStatus } from "./types/requests";
+import PlaylistScreen from "./containers/playlists/PlaylistScreen";
 
 const App: FC = (): ReactElement => {
   const dispatch = useDispatch<AppDispatch>();
@@ -36,41 +37,10 @@ const App: FC = (): ReactElement => {
     <div className="App">
       <header className="App-header">
         <h1>My Spotify Playlists</h1>
-
+  
         {user && <p>Welcome, {user.userName}</p>}
-
-        {status === RequestStatus.PENDING && (
-          <p>Loading your playlists...</p>
-        )}
-
-        {status === RequestStatus.ERROR && (
-          <p>Error: {error}</p>
-        )}
-
-        {status === RequestStatus.SUCCESS && playlists.length === 0 && (
-          <p>You don't have any playlists yet.</p>
-        )}
-
-        {status === RequestStatus.SUCCESS && playlists.length > 0 && (
-          <ul>
-            {playlists.map((playlist) => (
-              <li key={playlist.id}>
-                {playlist.imageUrl && (
-                  <img
-                    src={playlist.imageUrl}
-                    alt=""
-                    width="60"
-                    height="60"
-                  />
-                )}
-
-                <h3>{playlist.name}</h3>
-                <p>{playlist.description || "No description"}</p>
-                <p>{playlist.trackCount} tracks</p>
-              </li>
-            ))}
-          </ul>
-        )}
+  
+        <PlaylistScreen />
       </header>
     </div>
   );
