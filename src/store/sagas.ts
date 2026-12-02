@@ -5,6 +5,6 @@ import playlistsSaga from "../containers/playlists/sagas";
 
 export default function* rootSaga() {
   yield all([authSaga(),
-  playlistsSaga()
+  playlistsSaga(),
   ]);
 }

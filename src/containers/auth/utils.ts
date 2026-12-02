@@ -40,7 +40,7 @@ export const base64encode = (input: ArrayBufferLike) => {
     .replace(/\//g, "_");
 };
 
-export const REDIRECT_URI = window.location.origin;
+export const REDIRECT_URI = "http://127.0.0.1:3000";
 
 export type TokenResponse = { access_token: string; expires_in: number; refresh_token: string };
 
