@@ -1,10 +1,14 @@
 
-import { FC, ReactElement } from "react";
+import { FC, ReactElement, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Box, Typography } from "@mui/material";
 
 import { AppDispatch } from "../../store/store";
 import { RequestStatus } from "../../types/requests";
+
+import SearchContainer from "../search/SearchContainer";
+
+import CreatePlaylistDialog from "./components/CreatePlaylistDialog/CreatePlaylistDialog";
 
 import {
     selectPlaylists,
@@ -15,12 +19,15 @@ import {
     selectPlaylistTracks,
     selectPlaylistTracksStatus,
     selectPlaylistTracksError,
-
     selectRemoveTrackStatus,
-    selectRemoveTrackError
+    selectRemoveTrackError,
+    selectCreatePlaylistStatus,
+    selectCreatePlaylistError
 } from "./selectors";
 
-import { removeTrack, selectPlaylist } from "./slice";
+import {
+    removeTrack, selectPlaylist, createPlaylist,
+} from "./slice";
 
 import PlaylistSidebar from "./components/PlaylistSidebar";
 import TrackList from "./components/TrackList/TrackList";
@@ -41,11 +48,22 @@ const PlaylistScreen: FC = (): ReactElement => {
     const tracks = useSelector(selectPlaylistTracks);
     const tracksStatus = useSelector(selectPlaylistTracksStatus);
     const tracksError = useSelector(selectPlaylistTracksError);
-    
+
+    // Remove track state
     const removeTrackStatus = useSelector(selectRemoveTrackStatus);
     const removeTrackError = useSelector(selectRemoveTrackError);
 
 
+    const createPlaylistStatus = useSelector(selectCreatePlaylistStatus);
+    const createPlaylistError = useSelector(selectCreatePlaylistError);
+
+    const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+
+    useEffect(() => {
+        if (createPlaylistStatus === RequestStatus.SUCCESS) {
+            setIsCreateDialogOpen(false);
+        }
+    }, [createPlaylistStatus]);
 
     const handleSelectPlaylist = (playlistId: string): void => {
         dispatch(selectPlaylist(playlistId));
@@ -55,6 +73,20 @@ const PlaylistScreen: FC = (): ReactElement => {
         dispatch(removeTrack(trackUri));
     };
 
+    const handleCreatePlaylist = (data: {
+        name: string;
+        description: string;
+    }): void => {
+        dispatch(createPlaylist(data));
+    };
+
+    const handleOpenCreateDialog = (): void => {
+        setIsCreateDialogOpen(true);
+    };
+
+    const handleCloseCreateDialog = (): void => {
+        setIsCreateDialogOpen(false);
+    };
     return (
         <Box
             sx={{
@@ -63,6 +95,7 @@ const PlaylistScreen: FC = (): ReactElement => {
                 minHeight: "100vh"
             }}
         >
+            {/* Playlist sidebar */}
             <Box
                 component="aside"
                 sx={{
@@ -77,6 +110,7 @@ const PlaylistScreen: FC = (): ReactElement => {
                     playlists={playlists}
                     selectedPlaylistId={selectedPlaylistId}
                     onSelectPlaylist={handleSelectPlaylist}
+                    onCreatePlaylist={handleOpenCreateDialog}
                     isLoading={playlistsStatus === RequestStatus.PENDING}
                     error={
                         playlistsStatus === RequestStatus.ERROR
@@ -86,6 +120,7 @@ const PlaylistScreen: FC = (): ReactElement => {
                 />
             </Box>
 
+            {/* Main content */}
             <Box
                 component="main"
                 sx={{
@@ -94,9 +129,19 @@ const PlaylistScreen: FC = (): ReactElement => {
                     p: { xs: 2, sm: 3, md: 4 }
                 }}
             >
+                {/* Search section */}
+                <Box sx={{ mb: 4 }}>
+                    <SearchContainer />
+                </Box>
+
+                {/* No playlist selected */}
                 {!selectedPlaylist && (
                     <Box sx={{ textAlign: "center", py: 6 }}>
-                        <Typography variant="h5" component="h1" gutterBottom>
+                        <Typography
+                            variant="h5"
+                            component="h1"
+                            gutterBottom
+                        >
                             Select a playlist
                         </Typography>
 
@@ -106,10 +151,15 @@ const PlaylistScreen: FC = (): ReactElement => {
                     </Box>
                 )}
 
+                {/* Selected playlist */}
                 {selectedPlaylist && (
                     <>
                         <Box sx={{ mb: 3 }}>
-                            <Typography variant="h4" component="h1" gutterBottom>
+                            <Typography
+                                variant="h4"
+                                component="h1"
+                                gutterBottom
+                            >
                                 {selectedPlaylist.name}
                             </Typography>
 
@@ -128,9 +178,12 @@ const PlaylistScreen: FC = (): ReactElement => {
                             </Typography>
                         </Box>
 
+                        {/* Playlist tracks */}
                         <TrackList
                             tracks={tracks}
-                            isLoading={tracksStatus === RequestStatus.PENDING}
+                            isLoading={
+                                tracksStatus === RequestStatus.PENDING
+                            }
                             error={
                                 tracksStatus === RequestStatus.ERROR
                                     ? tracksError
@@ -138,12 +191,21 @@ const PlaylistScreen: FC = (): ReactElement => {
                                         ? removeTrackError
                                         : undefined
                             }
-                            isRemoving={removeTrackStatus === RequestStatus.PENDING}
+                            isRemoving={
+                                removeTrackStatus === RequestStatus.PENDING
+                            }
                             onRemoveTrack={handleRemoveTrack}
                         />
                     </>
                 )}
             </Box>
+
+            <CreatePlaylistDialog
+                open={isCreateDialogOpen}
+                isCreating={false}
+                onClose={handleCloseCreateDialog}
+                onSubmit={handleCreatePlaylist}
+            />
         </Box>
     );
 };
