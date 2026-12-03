@@ -9,7 +9,11 @@ export const SPOTIFY_SCOPE = [
   "playlist-read-private",
   "playlist-modify-private",
   "playlist-modify-public",
-  "user-library-read"
+  "user-library-read",
+  "streaming",
+  "user-read-playback-state",
+  "user-modify-playback-state",
+  "user-read-currently-playing"
 ];
 
 /**

@@ -1,6 +1,6 @@
 
 import { FC, ReactElement, ReactNode } from "react";
-
+import PlayerContainer from "./containers/player/PlayerContainer";
 import {
     Box,
     Container,
@@ -107,12 +107,16 @@ const AppLayout: FC<AppLayoutProps> = ({
                 component="footer"
                 aria-label="Music player"
                 sx={{
-                    minHeight: 12,
+                    position: "sticky",
+                    bottom: 0,
+                    zIndex: 10,
                     borderTop: 1,
                     borderColor: "divider",
                     bgcolor: "background.paper"
                 }}
-            />
+            >
+                <PlayerContainer />
+            </Box>
         </Box>
     );
 };

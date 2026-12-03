@@ -1,16 +1,14 @@
 
 import { FC, ReactElement } from "react";
-
 import { Alert, Box, Typography } from "@mui/material";
 import { useDispatch, useSelector } from "react-redux";
 
 import { AppDispatch } from "../../store/store";
 import { RequestStatus } from "../../types/requests";
+import { Track } from "../playlists/types";
+import { playTrackFromQueue } from "../player/slice";
 
-import {
-    addTrack,
-    selectPlaylist
-} from "../playlists/slice";
+import { addTrack } from "../playlists/slice";
 
 import {
     selectAddTrackStatus,
@@ -69,11 +67,27 @@ const SearchContainer: FC = (): ReactElement => {
     };
 
     const handleAddTrack = (trackUri: string): void => {
-        if (!selectedPlaylistId || addTrackStatus === RequestStatus.PENDING) {
+        if (
+            !selectedPlaylistId ||
+            addTrackStatus === RequestStatus.PENDING
+        ) {
             return;
         }
 
         dispatch(addTrack(trackUri));
+    };
+
+    const handlePlayTrack = (
+        track: Track,
+        index: number
+    ): void => {
+        dispatch(
+            playTrackFromQueue({
+                track,
+                queue: results,
+                currentIndex: index
+            })
+        );
     };
 
     return (
@@ -83,6 +97,9 @@ const SearchContainer: FC = (): ReactElement => {
             sx={{
                 display: "flex",
                 flexDirection: "column",
+                height: "100%",
+                minHeight: 0,
+                minWidth: 0,
                 gap: 2
             }}
         >
@@ -90,50 +107,69 @@ const SearchContainer: FC = (): ReactElement => {
                 id="search-heading"
                 variant="h5"
                 component="h2"
+                sx={{ flexShrink: 0 }}
             >
                 Search tracks
             </Typography>
 
-            <SearchBar
-                value={query}
-                onChange={handleSearchChange}
-            />
+            <Box sx={{ flexShrink: 0 }}>
+                <SearchBar
+                    value={query}
+                    onChange={handleSearchChange}
+                />
+            </Box>
 
             {!selectedPlaylistId && (
-                <Alert severity="info">
+                <Alert severity="info" sx={{ flexShrink: 0 }}>
                     Select a playlist before adding tracks.
                 </Alert>
             )}
 
             {addTrackStatus === RequestStatus.SUCCESS && (
-                <Alert severity="success">
+                <Alert severity="success" sx={{ flexShrink: 0 }}>
                     Track added to your playlist successfully.
                 </Alert>
             )}
 
             {addTrackStatus === RequestStatus.ERROR && addTrackError && (
-                <Alert severity="error">
+                <Alert severity="error" sx={{ flexShrink: 0 }}>
                     {addTrackError}
                 </Alert>
             )}
 
-            <SearchResults
-                tracks={results}
-                isLoading={status === RequestStatus.PENDING}
-                error={
-                    status === RequestStatus.ERROR
-                        ? error
-                        : undefined
-                }
-                hasSearched={status === RequestStatus.SUCCESS}
-                hasMore={hasMore}
-                isLoadingMore={loadMoreStatus === RequestStatus.PENDING}
-                loadMoreError={loadMoreError}
-                onLoadMore={handleLoadMore}
-                onAddTrack={handleAddTrack}
-                isAddingTrack={addTrackStatus === RequestStatus.PENDING}
-                canAddTracks={Boolean(selectedPlaylistId)}
-            />
+            <Box
+                sx={{
+                    flex: 1,
+                    minHeight: 0,
+                    minWidth: 0,
+                    overflowY: "auto",
+                    overflowX: "hidden",
+                    overscrollBehavior: "contain"
+                }}
+            >
+                <SearchResults
+                    tracks={results}
+                    isLoading={status === RequestStatus.PENDING}
+                    error={
+                        status === RequestStatus.ERROR
+                            ? error
+                            : undefined
+                    }
+                    hasSearched={status === RequestStatus.SUCCESS}
+                    hasMore={hasMore}
+                    isLoadingMore={
+                        loadMoreStatus === RequestStatus.PENDING
+                    }
+                    loadMoreError={loadMoreError}
+                    onLoadMore={handleLoadMore}
+                    onAddTrack={handleAddTrack}
+                    onPlayTrack={handlePlayTrack}
+                    isAddingTrack={
+                        addTrackStatus === RequestStatus.PENDING
+                    }
+                    canAddTracks={Boolean(selectedPlaylistId)}
+                />
+            </Box>
         </Box>
     );
 };

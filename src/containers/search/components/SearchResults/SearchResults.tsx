@@ -10,6 +10,9 @@ import {
     Paper,
     Typography
 } from "@mui/material";
+import IconButton from "@mui/material/IconButton";
+import Tooltip from "@mui/material/Tooltip";
+import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 
 import { Track } from "../../../playlists/types";
 
@@ -29,6 +32,9 @@ interface SearchResultsProps {
     onAddTrack: (trackUri: string) => void;
     isAddingTrack: boolean;
     canAddTracks: boolean;
+
+    // Playback
+    onPlayTrack: (track: Track, index: number) => void;
 }
 
 const SearchResults: FC<SearchResultsProps> = ({
@@ -42,7 +48,8 @@ const SearchResults: FC<SearchResultsProps> = ({
     onLoadMore,
     onAddTrack,
     isAddingTrack,
-    canAddTracks
+    canAddTracks,
+    onPlayTrack
 }): ReactElement => {
     if (isLoading) {
         return (
@@ -105,10 +112,10 @@ const SearchResults: FC<SearchResultsProps> = ({
                     gap: 1
                 }}
             >
-                {tracks.map(track => (
+                {tracks.map((track, index) => (
                     <Paper
                         component="li"
-                        key={track.uri}
+                        key={`${track.uri}-${index}`}
                         elevation={1}
                         sx={{
                             display: "flex",
@@ -134,9 +141,7 @@ const SearchResults: FC<SearchResultsProps> = ({
                         <Box sx={{ minWidth: 0, flex: 1 }}>
                             <Typography
                                 variant="body1"
-                                sx={{
-                                    fontWeight: 600
-                                }}
+                                sx={{ fontWeight: 600 }}
                                 noWrap
                             >
                                 {track.name}
@@ -158,6 +163,25 @@ const SearchResults: FC<SearchResultsProps> = ({
                                 {track.albumName}
                             </Typography>
                         </Box>
+
+                        <Tooltip title={`Play ${track.name}`}>
+                            <IconButton
+                                aria-label={`Play ${track.name}`}
+                                onClick={() => onPlayTrack(track, index)}
+                                sx={{
+                                    width: 44,
+                                    height: 44,
+                                    flexShrink: 0,
+                                    color: "text.secondary",
+                                    "&:hover": {
+                                        color: "primary.main",
+                                        bgcolor: "action.hover"
+                                    }
+                                }}
+                            >
+                                <PlayArrowIcon />
+                            </IconButton>
+                        </Tooltip>
 
                         <Button
                             variant="contained"
