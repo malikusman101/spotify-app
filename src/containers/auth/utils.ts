@@ -57,6 +57,8 @@ export const expiresAtStorageKey = "expires_at";
  */
 export const storeToken = (token: TokenResponse) => {
   localStorage.setItem(accessTokenStorageKey, token.access_token);
-  localStorage.setItem(refreshTokenStorageKey, token.refresh_token);
+  if (token.refresh_token) {
+    localStorage.setItem(refreshTokenStorageKey, token.refresh_token);
+  }
   localStorage.setItem(expiresAtStorageKey, (Date.now() / 1000 + token.expires_in).toString());
 };

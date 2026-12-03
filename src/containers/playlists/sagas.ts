@@ -12,7 +12,7 @@ import { SagaIterator } from "redux-saga";
 
 
 import { selectAccessToken } from "../auth/selectors";
-import { selectSelectedPlaylistId } from "./selectors";
+import { selectPlaylistTracks, selectSelectedPlaylistId } from "./selectors";
 
 import {
     fetchPlaylists,
@@ -410,6 +410,7 @@ function requestAddPlaylistItem(
     );
 }
 
+
 function* addTrackSaga(
     action: ReturnType<typeof addTrack>
 ): SagaIterator {
@@ -420,6 +421,10 @@ function* addTrackSaga(
 
         const playlistId: string | null = yield select(
             selectSelectedPlaylistId
+        );
+
+        const playlistTracks: Track[] = yield select(
+            selectPlaylistTracks
         );
 
         if (!accessToken) {
@@ -439,6 +444,19 @@ function* addTrackSaga(
             );
             return;
         }
+        
+        const trackAlreadyExists = playlistTracks.some(
+            (playlistTrack) => playlistTrack.uri === action.payload
+        );
+
+        if (trackAlreadyExists) {
+            yield put(
+                addTrackFailed({
+                    message: "This track is already in the playlist."
+                })
+            );
+            return;
+        }
 
         yield call(
             requestAddPlaylistItem,
@@ -449,7 +467,6 @@ function* addTrackSaga(
 
         yield put(addTrackSuccess());
 
-        // Refresh the selected playlist's tracks and playlist metadata.
         yield put(fetchPlaylistTracks());
         yield put(fetchPlaylists());
 
@@ -463,6 +480,7 @@ function* addTrackSaga(
         yield put(addTrackFailed({ message }));
     }
 }
+
 
 function* createPlaylistSaga(
     action: ReturnType<typeof createPlaylist>
