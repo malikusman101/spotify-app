@@ -342,10 +342,6 @@ function* removeTrackSaga(
     }
 }
 
-interface RemovePlaylistRequest {
-    uris: string[];
-}
-
 
 function requestRemovePlaylist(
     accessToken: string,
