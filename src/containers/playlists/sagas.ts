@@ -444,8 +444,7 @@ function* addTrackSaga(
             );
             return;
         }
-        debugger
-        console.log(playlistTracks)
+        
         const trackAlreadyExists = playlistTracks.some(
             (playlistTrack) => playlistTrack.uri === action.payload
         );
