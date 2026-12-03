@@ -3,6 +3,7 @@ import axios from "axios";
 
 import {
     call,
+    debounce,
     put,
     select,
     takeLatest
@@ -349,8 +350,5 @@ export default function* playerSaga(): SagaIterator {
         seekToPositionSaga
     );
 
-    yield takeLatest(
-        changeVolume.type,
-        changeVolumeSaga
-    );
+    yield debounce(200, changeVolume.type, changeVolumeSaga);
 }
