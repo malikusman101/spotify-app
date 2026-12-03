@@ -21,7 +21,8 @@ import {
   getUser,
   getUserFailed,
   getUserSuccess,
-  login
+  login,
+  setAccessToken
 } from "./slice";
 import {
   accessTokenStorageKey,
@@ -69,10 +70,23 @@ function* getUserIdSaga() {
 
 function* loginSaga(): SagaIterator {
   const localStorageAccessToken = localStorage.getItem(accessTokenStorageKey);
-  if (localStorageAccessToken) {
+  const tokenExpiry = parseInt(localStorage.getItem(expiresAtStorageKey) ?? "0", 10);
+  const now = Math.floor(Date.now() / 1000);
+
+  if (localStorageAccessToken && tokenExpiry - 60 > now) {
     yield put(getTokenSuccess(localStorageAccessToken));
     return;
   }
+
+  const refreshed: boolean = yield call(refreshToken);
+  if (refreshed) {
+    const renewedAccessToken = localStorage.getItem(accessTokenStorageKey);
+    if (renewedAccessToken) {
+      yield put(getTokenSuccess(renewedAccessToken));
+      return;
+    }
+  }
+
   const { REACT_APP_SPOTIFY_CLIENT_ID } = process.env;
   if (!REACT_APP_SPOTIFY_CLIENT_ID) {
     throw new Error("Missing Spotify Client ID");
@@ -153,15 +167,20 @@ function* getTokenSaga(action: ReturnType<typeof getToken>): SagaIterator {
   }
 }
 
-function* refreshToken() {
+function* refreshToken(): SagaIterator<boolean> {
   const { REACT_APP_SPOTIFY_CLIENT_ID } = process.env;
-  const refreshToken = localStorage.getItem(refreshTokenStorageKey) ?? "";
+  const storedRefreshToken = localStorage.getItem(refreshTokenStorageKey);
+
+  if (!storedRefreshToken) {
+    return false;
+  }
+
   const refreshTokenCall = () => {
     return axios.post<TokenResponse>(
       "https://accounts.spotify.com/api/token",
       new URLSearchParams({
         grant_type: "refresh_token",
-        refresh_token: refreshToken,
+        refresh_token: storedRefreshToken,
         client_id: REACT_APP_SPOTIFY_CLIENT_ID!
       }),
       {
@@ -172,25 +191,35 @@ function* refreshToken() {
     );
   };
   try {
-    const { data } = yield call(refreshTokenCall);
+    const { data }: AxiosResponse<TokenResponse> = yield call(refreshTokenCall);
 
     // Store the access token and refresh token in local storage
     storeToken(data);
+    yield put(setAccessToken(data.access_token));
+    return true;
   } catch (e) {
     console.error("Error refreshing token", e);
+    return false;
   }
 }
 
 /**
  * Periodic refresh token saga
  */
-function* periodicRefreshToken() {
+function* periodicRefreshToken(): SagaIterator {
   while (true) {
     const tokenExpiry = parseInt(localStorage.getItem(expiresAtStorageKey) ?? "0");
     const now = Math.floor(Date.now() / 1000);
     const bufferTime = 60; // 1 minute buffer time
     yield delay(Math.max(0, (tokenExpiry - now - bufferTime) * 1000));
-    yield call(refreshToken);
+
+    const refreshed: boolean = yield call(refreshToken);
+
+   // gaurd for failed refresh token and infinte loop. also added gaurd in auth/utils
+    if (!refreshed) {
+      yield put(login());
+      return;
+    }
   }
 }
 
