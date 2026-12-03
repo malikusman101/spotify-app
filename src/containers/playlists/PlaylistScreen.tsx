@@ -1,7 +1,15 @@
 
 import { FC, ReactElement, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Box, Typography } from "@mui/material";
+
+import {
+    Box,
+    Button,
+    Drawer,
+    Typography
+} from "@mui/material";
+
+import LibraryMusicIcon from "@mui/icons-material/LibraryMusic";
 
 import { AppDispatch } from "../../store/store";
 import { RequestStatus } from "../../types/requests";
@@ -9,6 +17,8 @@ import { RequestStatus } from "../../types/requests";
 import SearchContainer from "../search/SearchContainer";
 
 import CreatePlaylistDialog from "./components/CreatePlaylistDialog/CreatePlaylistDialog";
+import PlaylistSidebar from "./components/PlaylistSidebar";
+import SelectedPlaylistPanel from "./components/SelectedPlaylistPanel/SelectedPlaylistPanel";
 
 import {
     selectPlaylists,
@@ -22,17 +32,16 @@ import {
     selectRemoveTrackStatus,
     selectRemoveTrackError,
     selectCreatePlaylistStatus,
-    selectCreatePlaylistError,
     selectRemovePlaylistStatus,
-    selectRemovePlaylistError,
+    selectRemovePlaylistError
 } from "./selectors";
 
 import {
-    removeTrack, selectPlaylist, createPlaylist, removePlaylist
+    removeTrack,
+    selectPlaylist,
+    createPlaylist,
+    removePlaylist
 } from "./slice";
-
-import PlaylistSidebar from "./components/PlaylistSidebar";
-import TrackList from "./components/TrackList/TrackList";
 
 const PlaylistScreen: FC = (): ReactElement => {
     const dispatch = useDispatch<AppDispatch>();
@@ -55,16 +64,17 @@ const PlaylistScreen: FC = (): ReactElement => {
     const removeTrackStatus = useSelector(selectRemoveTrackStatus);
     const removeTrackError = useSelector(selectRemoveTrackError);
 
-    // create playlist 
+    // Create playlist state
     const createPlaylistStatus = useSelector(selectCreatePlaylistStatus);
-    const createPlaylistError = useSelector(selectCreatePlaylistError);
 
-    // remove playlist 
+    // Remove playlist state
     const removePlaylistStatus = useSelector(selectRemovePlaylistStatus);
     const removePlaylistError = useSelector(selectRemovePlaylistError);
 
     const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+    const [isLibraryDrawerOpen, setIsLibraryDrawerOpen] = useState(false);
 
+    // Close the create dialog after successful creation
     useEffect(() => {
         if (createPlaylistStatus === RequestStatus.SUCCESS) {
             setIsCreateDialogOpen(false);
@@ -73,6 +83,7 @@ const PlaylistScreen: FC = (): ReactElement => {
 
     const handleSelectPlaylist = (playlistId: string): void => {
         dispatch(selectPlaylist(playlistId));
+        setIsLibraryDrawerOpen(false);
     };
 
     const handleRemoveTrack = (trackUri: string): void => {
@@ -86,6 +97,11 @@ const PlaylistScreen: FC = (): ReactElement => {
         dispatch(createPlaylist(data));
     };
 
+    const handleRemovePlaylist = (playlistId: string): void => {
+        dispatch(removePlaylist(playlistId));
+    };
+
+    // Dialog and drawer handlers
     const handleOpenCreateDialog = (): void => {
         setIsCreateDialogOpen(true);
     };
@@ -94,134 +110,172 @@ const PlaylistScreen: FC = (): ReactElement => {
         setIsCreateDialogOpen(false);
     };
 
-    const handleRemovePlaylist = (playlistId: string): void => {
-        dispatch(removePlaylist(playlistId));
+    const handleOpenLibraryDrawer = (): void => {
+        setIsLibraryDrawerOpen(true);
     };
+
+    const handleCloseLibraryDrawer = (): void => {
+        setIsLibraryDrawerOpen(false);
+    };
+
+    const sidebar = (
+        <PlaylistSidebar
+            playlists={playlists}
+            selectedPlaylistId={selectedPlaylistId}
+            onSelectPlaylist={handleSelectPlaylist}
+            onCreatePlaylist={handleOpenCreateDialog}
+            onRemovePlaylist={handleRemovePlaylist}
+            isLoading={playlistsStatus === RequestStatus.PENDING}
+            error={
+                playlistsStatus === RequestStatus.ERROR
+                    ? playlistsError
+                    : undefined
+            }
+            isRemoving={
+                removePlaylistStatus === RequestStatus.PENDING
+            }
+            removeError={
+                removePlaylistStatus === RequestStatus.ERROR
+                    ? removePlaylistError
+                    : undefined
+            }
+            removeSucceeded={
+                removePlaylistStatus === RequestStatus.SUCCESS
+            }
+        />
+    );
+
     return (
         <Box
+            component="section"
+            aria-label="Music workspace"
             sx={{
-                display: "flex",
-                flexDirection: { xs: "column", md: "row" },
-                minHeight: "100vh"
+                width: "100%",
+                minWidth: 0,
+                p: { xs: 2, sm: 3, lg: 3 }
             }}
         >
-            {/* Playlist sidebar */}
             <Box
-                component="aside"
                 sx={{
-                    width: { xs: "100%", md: 280 },
-                    flexShrink: 0,
-                    borderRight: { xs: "none", md: 1 },
-                    borderBottom: { xs: 1, md: "none" },
-                    borderColor: "divider"
+                    display: { xs: "flex", md: "none" },
+                    mb: 2
                 }}
             >
-                <PlaylistSidebar
-                    playlists={playlists}
-                    selectedPlaylistId={selectedPlaylistId}
-                    onSelectPlaylist={handleSelectPlaylist}
-                    onCreatePlaylist={handleOpenCreateDialog}
-                    onRemovePlaylist={handleRemovePlaylist}
-                    isLoading={playlistsStatus === RequestStatus.PENDING}
-                    error={
-                        playlistsStatus === RequestStatus.ERROR
-                            ? playlistsError
-                            : undefined
-                    }
-                    isRemoving={
-                        removePlaylistStatus === RequestStatus.PENDING
-                    }
-                    removeError={
-                        removePlaylistStatus === RequestStatus.ERROR
-                            ? removePlaylistError
-                            : undefined
-                    }
-                    removeSucceeded={
-                        removePlaylistStatus === RequestStatus.SUCCESS
-                    }
-                />
+                <Button
+                    variant="outlined"
+                    startIcon={<LibraryMusicIcon />}
+                    onClick={handleOpenLibraryDrawer}
+                    aria-haspopup="dialog"
+                    aria-expanded={isLibraryDrawerOpen}
+                    sx={{ minHeight: 44 }}
+                >
+                    Your library
+                </Button>
             </Box>
 
-            <Box
-                component="main"
+            <Drawer
+                anchor="left"
+                variant="temporary"
+                open={isLibraryDrawerOpen}
+                onClose={handleCloseLibraryDrawer}
+                ModalProps={{ keepMounted: true }}
                 sx={{
-                    flex: 1,
-                    minWidth: 0,
-                    p: { xs: 2, sm: 3, md: 4 }
+                    display: { xs: "block", md: "none" },
+                    "& .MuiDrawer-paper": {
+                        width: "min(320px, 85vw)",
+                        bgcolor: "background.paper",
+                        borderRight: 1,
+                        borderColor: "divider"
+                    }
                 }}
             >
-                <Box sx={{ mb: 4 }}>
+                {sidebar}
+            </Drawer>
+
+            <Box
+                sx={{
+                    display: "grid",
+                    gridTemplateColumns: {
+                        xs: "minmax(0, 1fr)",
+                        md: "260px minmax(0, 1fr)",
+                        lg: "260px minmax(0, 1fr) minmax(320px, 380px)"
+                    },
+                    alignItems: "start",
+                    gap: { xs: 3, md: 2, lg: 3 },
+                    minWidth: 0
+                }}
+            >
+                <Box
+                    sx={{
+                        display: { xs: "none", md: "block" },
+                        minWidth: 0,
+                        minHeight: 400,
+                        border: 1,
+                        borderColor: "divider",
+                        borderRadius: 2,
+                        bgcolor: "background.paper",
+                        overflow: "hidden"
+                    }}
+                >
+                    {sidebar}
+                </Box>
+
+                <Box
+                    sx={{
+                        minWidth: 0,
+                        minHeight: 300,
+                        border: { xs: 0, md: 1 },
+                        borderColor: "divider",
+                        borderRadius: { xs: 0, md: 2 },
+                        bgcolor: { xs: "transparent", md: "background.paper" },
+                        p: { xs: 0, md: 2, lg: 3 }
+                    }}
+                >
                     <SearchContainer />
                 </Box>
 
-                {!selectedPlaylist && (
-                    <Box sx={{ textAlign: "center", py: 6 }}>
-                        <Typography
-                            variant="h5"
-                            component="h1"
-                            gutterBottom
-                        >
-                            Select a playlist
-                        </Typography>
-
-                        <Typography color="text.secondary">
-                            Choose a playlist from your library to see its tracks.
-                        </Typography>
-                    </Box>
-                )}
-
-                {/* Selected playlist */}
-                {selectedPlaylist && (
-                    <>
-                        <Box sx={{ mb: 3 }}>
-                            <Typography
-                                variant="h4"
-                                component="h1"
-                                gutterBottom
-                            >
-                                {selectedPlaylist.name}
-                            </Typography>
-
-                            {selectedPlaylist.description && (
-                                <Typography color="text.secondary">
-                                    {selectedPlaylist.description}
-                                </Typography>
-                            )}
-
-                            <Typography
-                                variant="body2"
-                                color="text.secondary"
-                                sx={{ mt: 1 }}
-                            >
-                                {selectedPlaylist.trackCount} tracks
-                            </Typography>
-                        </Box>
-
-                        {/* Playlist tracks */}
-                        <TrackList
-                            tracks={tracks}
-                            isLoading={
-                                tracksStatus === RequestStatus.PENDING
-                            }
-                            error={
-                                tracksStatus === RequestStatus.ERROR
-                                    ? tracksError
-                                    : removeTrackStatus === RequestStatus.ERROR
-                                        ? removeTrackError
-                                        : undefined
-                            }
-                            isRemoving={
-                                removeTrackStatus === RequestStatus.PENDING
-                            }
-                            onRemoveTrack={handleRemoveTrack}
-                        />
-                    </>
-                )}
+                <Box
+                    sx={{
+                        minWidth: 0,
+                        gridColumn: {
+                            xs: "auto",
+                            md: "2 / -1",
+                            lg: "auto"
+                        },
+                        border: 1,
+                        borderColor: "divider",
+                        borderRadius: 2,
+                        bgcolor: "background.paper",
+                        p: { xs: 2, sm: 3 },
+                        minHeight: 300
+                    }}
+                >
+                    <SelectedPlaylistPanel
+                        playlist={selectedPlaylist}
+                        tracks={tracks}
+                        isLoading={
+                            tracksStatus === RequestStatus.PENDING
+                        }
+                        error={
+                            tracksStatus === RequestStatus.ERROR
+                                ? tracksError
+                                : removeTrackStatus === RequestStatus.ERROR
+                                    ? removeTrackError
+                                    : undefined
+                        }
+                        isRemoving={
+                            removeTrackStatus === RequestStatus.PENDING
+                        }
+                        onRemoveTrack={handleRemoveTrack}
+                    />
+                </Box>
             </Box>
 
             <CreatePlaylistDialog
                 open={isCreateDialogOpen}
-                isCreating={false}
+                isCreating={
+                    createPlaylistStatus === RequestStatus.PENDING
+                }
                 onClose={handleCloseCreateDialog}
                 onSubmit={handleCreatePlaylist}
             />

@@ -563,10 +563,10 @@ export default function* playlistsSaga(): SagaIterator {
     yield takeLatest(fetchPlaylists.type, fetchPlaylistsSaga);
     yield takeLatest(selectPlaylist.type, selectPlaylistSaga);
     yield takeLatest(fetchPlaylistTracks.type, fetchPlaylistTracksSaga);
-    yield takeLatest(removeTrack.type, removeTrackSaga);
 
     yield takeLeading(createPlaylist.type, createPlaylistSaga);
     yield takeLeading(removePlaylist.type, removePlaylistSaga);
 
+    yield takeLatest(removeTrack.type, removeTrackSaga);
     yield takeLeading(addTrack.type, addTrackSaga);
 }

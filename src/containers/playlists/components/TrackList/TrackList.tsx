@@ -8,12 +8,6 @@ import {
     CircularProgress,
     IconButton,
     Paper,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableHead,
-    TableRow,
     Tooltip,
     Typography
 } from "@mui/material";
@@ -29,11 +23,6 @@ interface TrackListProps {
     isRemoving: boolean;
     onRemoveTrack: (trackUri: string) => void;
 }
-
-const trackTextColors = {
-    primary: "#FFFFFF",
-    secondary: "#B3B3B3"
-};
 
 const formatDuration = (durationMs: number): string => {
     if (!Number.isFinite(durationMs) || durationMs < 0) {
@@ -64,11 +53,11 @@ const TrackList: FC<TrackListProps> = ({
                     justifyContent: "center",
                     alignItems: "center",
                     gap: 2,
-                    p: 4
+                    p: 3
                 }}
             >
                 <CircularProgress size={24} aria-hidden="true" />
-                <Typography sx={{ color: trackTextColors.primary }}>
+                <Typography color="text.secondary">
                     Loading tracks...
                 </Typography>
             </Box>
@@ -85,15 +74,18 @@ const TrackList: FC<TrackListProps> = ({
 
     if (tracks.length === 0) {
         return (
-            <Box sx={{ textAlign: "center", py: 5 }}>
-                <Typography
-                    variant="h6"
-                    sx={{ color: trackTextColors.primary }}
-                >
+            <Box
+                sx={{
+                    textAlign: "center",
+                    py: 4,
+                    px: 2
+                }}
+            >
+                <Typography variant="h6" gutterBottom>
                     No tracks found
                 </Typography>
 
-                <Typography sx={{ color: trackTextColors.secondary }}>
+                <Typography color="text.secondary" variant="body2">
                     This playlist doesn't contain any tracks yet.
                 </Typography>
             </Box>
@@ -101,216 +93,151 @@ const TrackList: FC<TrackListProps> = ({
     }
 
     return (
-        <Box component="section" aria-label="Playlist tracks">
-
-            {/* Mobile layout */}
+        <Box
+            component="section"
+            aria-label="Playlist tracks"
+            sx={{
+                width: "100%",
+                minWidth: 0
+            }}
+        >
             <Box
+                component="ul"
                 sx={{
-                    display: { xs: "flex", md: "none" },
+                    listStyle: "none",
+                    p: 0,
+                    m: 0,
+                    display: "flex",
                     flexDirection: "column",
                     gap: 1
                 }}
             >
                 {tracks.map((track, index) => (
-                    <Paper
-                        key={`${track.uri}-${index}`}
-                        variant="outlined"
-                        sx={{ p: 1.5 }}
-                    >
-                        <Box
+                    <Box component="li" key={`${track.uri}-${index}`}>
+                        <Paper
+                            variant="outlined"
                             sx={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: 1.5
+                                width: "100%",
+                                minWidth: 0,
+                                boxSizing: "border-box",
+                                p: { xs: 1, sm: 1.25 },
+                                borderColor: "divider",
+                                transition: "background-color 150ms ease",
+                                "&:hover": {
+                                    bgcolor: "action.hover"
+                                }
                             }}
                         >
-                            <Avatar
-                                variant="rounded"
-                                src={track.imageUrl ?? undefined}
-                                alt=""
+                            <Box
                                 sx={{
-                                    width: 52,
-                                    height: 52,
-                                    flexShrink: 0
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: 1,
+                                    minWidth: 0
                                 }}
                             >
-                                ♪
-                            </Avatar>
-
-                            <Box sx={{ flex: 1, minWidth: 0 }}>
-                                <Typography
-                                    variant="body1"
+                                {/* Album artwork */}
+                                <Avatar
+                                    variant="rounded"
+                                    src={track.imageUrl ?? undefined}
+                                    alt=""
                                     sx={{
-                                        fontWeight: 600,
-                                        color: trackTextColors.primary
+                                        width: 44,
+                                        height: 44,
+                                        flexShrink: 0,
+                                        bgcolor: "action.selected"
                                     }}
-                                    noWrap
                                 >
-                                    {track.name}
-                                </Typography>
+                                    ♪
+                                </Avatar>
 
-                                <Typography
-                                    variant="body2"
-                                    sx={{ color: trackTextColors.secondary }}
-                                    noWrap
+                                {/* Track information */}
+                                <Box
+                                    sx={{
+                                        flex: 1,
+                                        minWidth: 0,
+                                        overflow: "hidden"
+                                    }}
                                 >
-                                    {track.artists.join(", ")}
-                                </Typography>
-
-                                <Typography
-                                    variant="caption"
-                                    sx={{ color: trackTextColors.secondary }}
-                                    noWrap
-                                >
-                                    {track.albumName}
-                                </Typography>
-                            </Box>
-
-                            <Typography
-                                variant="body2"
-                                sx={{
-                                    color: trackTextColors.secondary,
-                                    flexShrink: 0
-                                }}
-                            >
-                                {formatDuration(track.durationMs)}
-                            </Typography>
-
-                            <Tooltip title={`Remove ${track.name} from playlist`}>
-                                <span>
-                                    <IconButton
-                                        aria-label={`Remove ${track.name} from playlist`}
-                                        onClick={() => onRemoveTrack(track.uri)}
-                                        disabled={isRemoving}
-                                        size="large"
+                                    <Typography
+                                        variant="body2"
                                         sx={{
-                                            color: trackTextColors.secondary
+                                            fontWeight: 600,
+                                            overflow: "hidden",
+                                            textOverflow: "ellipsis",
+                                            whiteSpace: "nowrap"
+                                        }}
+                                        title={track.name}
+                                    >
+                                        {track.name}
+                                    </Typography>
+
+                                    <Typography
+                                        variant="caption"
+                                        color="text.secondary"
+                                        sx={{
+                                            display: "block",
+                                            overflow: "hidden",
+                                            textOverflow: "ellipsis",
+                                            whiteSpace: "nowrap"
+                                        }}
+                                        title={track.artists.join(", ")}
+                                    >
+                                        {track.artists.join(", ")}
+                                    </Typography>
+
+                                    <Typography
+                                        variant="caption"
+                                        color="text.secondary"
+                                        sx={{
+                                            display: "block",
+                                            overflow: "hidden",
+                                            textOverflow: "ellipsis",
+                                            whiteSpace: "nowrap"
+                                        }}
+                                        title={track.albumName}
+                                    >
+                                        {track.albumName}
+                                    </Typography>
+                                </Box>
+
+                                {/* Duration and remove action */}
+                                <Box
+                                    sx={{
+                                        display: "flex",
+                                        alignItems: "center",
+                                        flexShrink: 0,
+                                        gap: 0.25
+                                    }}
+                                >
+                                    <Typography
+                                        variant="caption"
+                                        color="text.secondary"
+                                        sx={{
+                                            fontVariantNumeric: "tabular-nums"
                                         }}
                                     >
-                                        <DeleteOutlineIcon />
-                                    </IconButton>
-                                </span>
-                            </Tooltip>
-                        </Box>
-                    </Paper>
-                ))}
-            </Box>
+                                        {formatDuration(track.durationMs)}
+                                    </Typography>
 
-            {/* Desktop and tablet layout */}
-            <TableContainer
-                sx={{ display: { xs: "none", md: "block" } }}
-            >
-                <Table aria-label="Playlist track list">
-                    <TableHead>
-                        <TableRow>
-                            <TableCell
-                                width="60px"
-                                sx={{ color: trackTextColors.secondary }}
-                            >
-                                #
-                            </TableCell>
-
-                            <TableCell sx={{ color: trackTextColors.secondary }}>
-                                Title
-                            </TableCell>
-
-                            <TableCell sx={{ color: trackTextColors.secondary }}>
-                                Album
-                            </TableCell>
-
-                            <TableCell
-                                align="right"
-                                sx={{ color: trackTextColors.secondary }}
-                            >
-                                Duration
-                            </TableCell>
-
-                            <TableCell
-                                align="right"
-                                sx={{ color: trackTextColors.secondary }}
-                            >
-                                Actions
-                            </TableCell>
-                        </TableRow>
-                    </TableHead>
-
-                    <TableBody>
-                        {tracks.map((track, index) => (
-                            <TableRow
-                                key={`${track.uri}-${index}`}
-                                hover
-                            >
-                                <TableCell
-                                    sx={{ color: trackTextColors.secondary }}
-                                >
-                                    {index + 1}
-                                </TableCell>
-
-                                <TableCell>
-                                    <Box
-                                        sx={{
-                                            display: "flex",
-                                            alignItems: "center",
-                                            gap: 2
-                                        }}
+                                    <Tooltip
+                                        title={`Remove ${track.name} from playlist`}
                                     >
-                                        <Avatar
-                                            variant="rounded"
-                                            src={track.imageUrl ?? undefined}
-                                            alt=""
-                                            sx={{
-                                                width: 44,
-                                                height: 44
-                                            }}
-                                        >
-                                            ♪
-                                        </Avatar>
-
-                                        <Box sx={{ minWidth: 0 }}>
-                                            <Typography
-                                                sx={{
-                                                    fontWeight: 600,
-                                                    color: trackTextColors.primary
-                                                }}
-                                                noWrap
-                                            >
-                                                {track.name}
-                                            </Typography>
-
-                                            <Typography
-                                                variant="body2"
-                                                sx={{ color: trackTextColors.secondary }}
-                                                noWrap
-                                            >
-                                                {track.artists.join(", ")}
-                                            </Typography>
-                                        </Box>
-                                    </Box>
-                                </TableCell>
-
-                                <TableCell sx={{ color: trackTextColors.secondary }}>
-                                    {track.albumName}
-                                </TableCell>
-
-                                <TableCell
-                                    align="right"
-                                    sx={{ color: trackTextColors.secondary }}
-                                >
-                                    {formatDuration(track.durationMs)}
-                                </TableCell>
-
-                                <TableCell align="right">
-                                    <Tooltip title={`Remove ${track.name} from playlist`}>
                                         <span>
                                             <IconButton
                                                 aria-label={`Remove ${track.name} from playlist`}
-                                                onClick={() => onRemoveTrack(track.uri)}
+                                                onClick={() =>
+                                                    onRemoveTrack(track.uri)
+                                                }
                                                 disabled={isRemoving}
                                                 sx={{
-                                                    color: "error.main",
+                                                    width: 44,
+                                                    height: 44,
+                                                    flexShrink: 0,
+                                                    color: "text.secondary",
                                                     "&:hover": {
-                                                        color: "error.dark",
-                                                        backgroundColor: "action.hover"
+                                                        color: "error.main",
+                                                        bgcolor: "action.hover"
                                                     }
                                                 }}
                                             >
@@ -318,12 +245,12 @@ const TrackList: FC<TrackListProps> = ({
                                             </IconButton>
                                         </span>
                                     </Tooltip>
-                                </TableCell>
-                            </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
-            </TableContainer>
+                                </Box>
+                            </Box>
+                        </Paper>
+                    </Box>
+                ))}
+            </Box>
         </Box>
     );
 };
