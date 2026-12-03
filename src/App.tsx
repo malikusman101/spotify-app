@@ -1,49 +1,74 @@
 
 import "./App.css";
 
-import { FC, ReactElement, useEffect } from "react";
+import { FC, ReactElement, useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+
+import {
+    CssBaseline,
+    PaletteMode,
+    ThemeProvider
+} from "@mui/material";
 
 import { AppDispatch } from "./store/store";
 
 import { selectUser } from "./containers/auth/selectors";
-
-import {
-  selectPlaylists,
-  selectPlaylistsStatus,
-  selectPlaylistsError
-} from "./containers/playlists/selectors";
-
 import { fetchPlaylists } from "./containers/playlists/slice";
-import { RequestStatus } from "./types/requests";
+
 import PlaylistScreen from "./containers/playlists/PlaylistScreen";
 
-const App: FC = (): ReactElement => {
-  const dispatch = useDispatch<AppDispatch>();
+import AppLayout from "./AppLayout";
+import { createAppTheme } from "./theme/theme";
 
-  const user = useSelector(selectUser);
+const getInitialThemeMode = (): PaletteMode => {
+    const savedMode = localStorage.getItem("soundspace-theme");
 
-  const playlists = useSelector(selectPlaylists);
-  const status = useSelector(selectPlaylistsStatus);
-  const error = useSelector(selectPlaylistsError);
-
-  useEffect(() => {
-    if (user) {
-      dispatch(fetchPlaylists());
+    if (savedMode === "light" || savedMode === "dark") {
+        return savedMode;
     }
-  }, [user, dispatch]);
 
-  return (
-    <div className="App">
-      <header className="App-header">
-        <h1>My Spotify Playlists</h1>
-  
-        {user && <p>Welcome, {user.userName}</p>}
-  
-        <PlaylistScreen />
-      </header>
-    </div>
-  );
+    return "dark";
+};
+
+const App: FC = (): ReactElement => {
+    const dispatch = useDispatch<AppDispatch>();
+    const user = useSelector(selectUser);
+
+    const [mode, setMode] = useState<PaletteMode>(getInitialThemeMode);
+
+    const theme = useMemo(
+        () => createAppTheme(mode),
+        [mode]
+    );
+
+    useEffect(() => {
+        localStorage.setItem("soundspace-theme", mode);
+    }, [mode]);
+
+    useEffect(() => {
+        if (user) {
+            dispatch(fetchPlaylists());
+        }
+    }, [user, dispatch]);
+
+    const handleThemeChange = (): void => {
+        setMode((currentMode) =>
+            currentMode === "dark" ? "light" : "dark"
+        );
+    };
+
+    return (
+        <ThemeProvider theme={theme}>
+            <CssBaseline />
+
+            <AppLayout
+                mode={mode}
+                onThemeChange={handleThemeChange}
+            >
+                <PlaylistScreen />
+            </AppLayout>
+        </ThemeProvider>
+    );
 };
 
 export default App;
