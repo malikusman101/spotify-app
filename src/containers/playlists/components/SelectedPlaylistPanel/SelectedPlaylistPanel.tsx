@@ -12,6 +12,7 @@ interface SelectedPlaylistPanelProps {
     error?: string;
     isRemoving: boolean;
     onRemoveTrack: (trackUri: string) => void;
+    onPlayTrack: (track: Track, index: number) => void;
 }
 
 const SelectedPlaylistPanel: FC<SelectedPlaylistPanelProps> = ({
@@ -20,7 +21,8 @@ const SelectedPlaylistPanel: FC<SelectedPlaylistPanelProps> = ({
     isLoading,
     error,
     isRemoving,
-    onRemoveTrack
+    onRemoveTrack,
+    onPlayTrack
 }): ReactElement => {
     if (!playlist) {
         return (
@@ -100,6 +102,7 @@ const SelectedPlaylistPanel: FC<SelectedPlaylistPanelProps> = ({
                 error={error}
                 isRemoving={isRemoving}
                 onRemoveTrack={onRemoveTrack}
+                onPlayTrack={onPlayTrack}
             />
         </Box>
     );

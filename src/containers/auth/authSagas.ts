@@ -91,7 +91,7 @@ function* loginSaga(): SagaIterator {
   if (!REACT_APP_SPOTIFY_CLIENT_ID) {
     throw new Error("Missing Spotify Client ID");
   }
-  const scope: string = SPOTIFY_SCOPE.join(",");
+  const scope: string = SPOTIFY_SCOPE.join(" ");
   const authUrl = new URL("https://accounts.spotify.com/authorize");
   //  We generate a random string to use as the code verifier. It
   //  is used to verify the code challenge sent to Spotify, and we will need it to get the access token (in getTokenSaga)

@@ -5,20 +5,22 @@ import { useDispatch, useSelector } from "react-redux";
 import {
     Box,
     Button,
-    Drawer,
-    Typography
+    Drawer
 } from "@mui/material";
 
 import LibraryMusicIcon from "@mui/icons-material/LibraryMusic";
 
 import { AppDispatch } from "../../store/store";
 import { RequestStatus } from "../../types/requests";
+import { hiddenScrollbar } from "../../theme/theme";
 
 import SearchContainer from "../search/SearchContainer";
 
 import CreatePlaylistDialog from "./components/CreatePlaylistDialog/CreatePlaylistDialog";
 import PlaylistSidebar from "./components/PlaylistSidebar";
 import SelectedPlaylistPanel from "./components/SelectedPlaylistPanel/SelectedPlaylistPanel";
+
+import { playTrackFromQueue } from "../player/slice";
 
 import {
     selectPlaylists,
@@ -42,6 +44,8 @@ import {
     createPlaylist,
     removePlaylist
 } from "./slice";
+
+import { Track } from "./types";
 
 const PlaylistScreen: FC = (): ReactElement => {
     const dispatch = useDispatch<AppDispatch>();
@@ -118,6 +122,16 @@ const PlaylistScreen: FC = (): ReactElement => {
         setIsLibraryDrawerOpen(false);
     };
 
+    const handlePlayTrack = (track: Track, index: number): void => {
+        dispatch(
+            playTrackFromQueue({
+                track,
+                queue: tracks,
+                currentIndex: index
+            })
+        );
+    };
+
     const sidebar = (
         <PlaylistSidebar
             playlists={playlists}
@@ -131,9 +145,7 @@ const PlaylistScreen: FC = (): ReactElement => {
                     ? playlistsError
                     : undefined
             }
-            isRemoving={
-                removePlaylistStatus === RequestStatus.PENDING
-            }
+            isRemoving={removePlaylistStatus === RequestStatus.PENDING}
             removeError={
                 removePlaylistStatus === RequestStatus.ERROR
                     ? removePlaylistError
@@ -152,7 +164,16 @@ const PlaylistScreen: FC = (): ReactElement => {
             sx={{
                 width: "100%",
                 minWidth: 0,
-                p: { xs: 2, sm: 3, lg: 3 }
+                height: {
+                    xs: "auto",
+                    md: "calc(100dvh - 64px - var(--player-height, 96px))"
+                },
+                minHeight: {
+                    xs: "auto",
+                    md: 0
+                },
+                p: { xs: 2, sm: 3, lg: 3 },
+                boxSizing: "border-box"
             }}
         >
             <Box
@@ -200,21 +221,28 @@ const PlaylistScreen: FC = (): ReactElement => {
                         md: "260px minmax(0, 1fr)",
                         lg: "260px minmax(0, 1fr) minmax(320px, 380px)"
                     },
-                    alignItems: "start",
+                    alignItems: "stretch",
                     gap: { xs: 3, md: 2, lg: 3 },
-                    minWidth: 0
+                    minWidth: 0,
+                    height: {
+                        xs: "auto",
+                        md: "100%"
+                    },
+                    minHeight: 0
                 }}
             >
                 <Box
                     sx={{
                         display: { xs: "none", md: "block" },
                         minWidth: 0,
-                        minHeight: 400,
+                        minHeight: 0,
                         border: 1,
                         borderColor: "divider",
                         borderRadius: 2,
                         bgcolor: "background.paper",
-                        overflow: "hidden"
+                        overflowY: "auto",
+                        overflowX: "hidden",
+                        ...hiddenScrollbar
                     }}
                 >
                     {sidebar}
@@ -222,13 +250,26 @@ const PlaylistScreen: FC = (): ReactElement => {
 
                 <Box
                     sx={{
+                        display: "flex",
+                        flexDirection: "column",
                         minWidth: 0,
-                        minHeight: 300,
+                        minHeight: {
+                            xs: 500,
+                            md: 0
+                        },
+                        height: {
+                            xs: "auto",
+                            md: "100%"
+                        },
                         border: { xs: 0, md: 1 },
                         borderColor: "divider",
                         borderRadius: { xs: 0, md: 2 },
-                        bgcolor: { xs: "transparent", md: "background.paper" },
-                        p: { xs: 0, md: 2, lg: 3 }
+                        bgcolor: {
+                            xs: "transparent",
+                            md: "background.paper"
+                        },
+                        p: { xs: 0, md: 2, lg: 3 },
+                        overflow: "hidden"
                     }}
                 >
                     <SearchContainer />
@@ -237,6 +278,14 @@ const PlaylistScreen: FC = (): ReactElement => {
                 <Box
                     sx={{
                         minWidth: 0,
+                        minHeight: {
+                            xs: 300,
+                            md: 0
+                        },
+                        height: {
+                            xs: "auto",
+                            md: "100%"
+                        },
                         gridColumn: {
                             xs: "auto",
                             md: "2 / -1",
@@ -247,7 +296,12 @@ const PlaylistScreen: FC = (): ReactElement => {
                         borderRadius: 2,
                         bgcolor: "background.paper",
                         p: { xs: 2, sm: 3 },
-                        minHeight: 300
+                        overflowY: {
+                            xs: "visible",
+                            md: "auto"
+                        },
+                        overflowX: "hidden",
+                        ...hiddenScrollbar
                     }}
                 >
                     <SelectedPlaylistPanel
@@ -267,6 +321,7 @@ const PlaylistScreen: FC = (): ReactElement => {
                             removeTrackStatus === RequestStatus.PENDING
                         }
                         onRemoveTrack={handleRemoveTrack}
+                        onPlayTrack={handlePlayTrack}
                     />
                 </Box>
             </Box>

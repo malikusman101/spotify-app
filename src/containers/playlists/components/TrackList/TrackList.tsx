@@ -13,6 +13,7 @@ import {
 } from "@mui/material";
 
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlineOutlined";
+import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 
 import { Track } from "../../types";
 
@@ -22,6 +23,7 @@ interface TrackListProps {
     error?: string;
     isRemoving: boolean;
     onRemoveTrack: (trackUri: string) => void;
+    onPlayTrack: (track: Track, index: number) => void;
 }
 
 const formatDuration = (durationMs: number): string => {
@@ -41,7 +43,8 @@ const TrackList: FC<TrackListProps> = ({
     isLoading,
     error,
     isRemoving,
-    onRemoveTrack
+    onRemoveTrack,
+    onPlayTrack
 }): ReactElement => {
     if (isLoading) {
         return (
@@ -113,7 +116,10 @@ const TrackList: FC<TrackListProps> = ({
                 }}
             >
                 {tracks.map((track, index) => (
-                    <Box component="li" key={`${track.uri}-${index}`}>
+                    <Box
+                        component="li"
+                        key={`${track.uri}-${index}`}
+                    >
                         <Paper
                             variant="outlined"
                             sx={{
@@ -201,7 +207,7 @@ const TrackList: FC<TrackListProps> = ({
                                     </Typography>
                                 </Box>
 
-                                {/* Duration and remove action */}
+                                {/* Duration and playback actions */}
                                 <Box
                                     sx={{
                                         display: "flex",
@@ -210,6 +216,27 @@ const TrackList: FC<TrackListProps> = ({
                                         gap: 0.25
                                     }}
                                 >
+                                    <Tooltip title={`Play ${track.name}`}>
+                                        <IconButton
+                                            aria-label={`Play ${track.name}`}
+                                            onClick={() =>
+                                                onPlayTrack(track, index)
+                                            }
+                                            sx={{
+                                                width: 44,
+                                                height: 44,
+                                                flexShrink: 0,
+                                                color: "text.secondary",
+                                                "&:hover": {
+                                                    color: "primary.main",
+                                                    bgcolor: "action.hover"
+                                                }
+                                            }}
+                                        >
+                                            <PlayArrowIcon />
+                                        </IconButton>
+                                    </Tooltip>
+
                                     <Typography
                                         variant="caption"
                                         color="text.secondary"
