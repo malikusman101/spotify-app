@@ -40,14 +40,14 @@ const searchSlice = createSlice({
     reducers: {
         // First page of search results
         searchTracks: (state, action: PayloadAction<string>) => {
-            const query = action.payload.trim();
+            const query = action.payload;
 
             state.query = query;
             state.error = undefined;
             state.loadMoreError = undefined;
             state.loadMoreStatus = RequestStatus.IDLE;
 
-            if (!query) {
+            if (!query.trim()) {
                 state.results = [];
                 state.status = RequestStatus.IDLE;
                 state.offset = 0;
