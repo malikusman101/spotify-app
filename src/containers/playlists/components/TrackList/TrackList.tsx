@@ -14,6 +14,7 @@ import {
 
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
+import PauseIcon from "@mui/icons-material/Pause";
 
 import { Track } from "../../types";
 
@@ -24,6 +25,8 @@ interface TrackListProps {
     isRemoving: boolean;
     onRemoveTrack: (trackUri: string) => void;
     onPlayTrack: (track: Track, index: number) => void;
+    currentlyPlayingUri: string | null;
+    isPlaying: boolean;
 }
 
 const formatDuration = (durationMs: number): string => {
@@ -44,7 +47,9 @@ const TrackList: FC<TrackListProps> = ({
     error,
     isRemoving,
     onRemoveTrack,
-    onPlayTrack
+    onPlayTrack,
+    currentlyPlayingUri,
+    isPlaying
 }): ReactElement => {
     if (isLoading) {
         return (
@@ -115,168 +120,220 @@ const TrackList: FC<TrackListProps> = ({
                     gap: 1
                 }}
             >
-                {tracks.map((track, index) => (
-                    <Box
-                        component="li"
-                        key={`${track.uri}-${index}`}
-                    >
-                        <Paper
-                            variant="outlined"
-                            sx={{
-                                width: "100%",
-                                minWidth: 0,
-                                boxSizing: "border-box",
-                                p: { xs: 1, sm: 1.25 },
-                                borderColor: "divider",
-                                transition: "background-color 150ms ease",
-                                "&:hover": {
-                                    bgcolor: "action.hover"
-                                }
-                            }}
+                {tracks.map((track, index) => {
+                    const isCurrentTrack =
+                        track.uri === currentlyPlayingUri;
+
+                    const isCurrentTrackPlaying =
+                        isCurrentTrack && isPlaying;
+
+                    return (
+                        <Box
+                            component="li"
+                            key={`${track.uri}-${index}`}
                         >
-                            <Box
+                            <Paper
+                                variant="outlined"
                                 sx={{
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: 1,
-                                    minWidth: 0
+                                    width: "100%",
+                                    minWidth: 0,
+                                    boxSizing: "border-box",
+                                    p: { xs: 1, sm: 1.25 },
+                                    borderColor: isCurrentTrack
+                                        ? "primary.main"
+                                        : "divider",
+                                    borderWidth: isCurrentTrack ? 2 : 1,
+                                    bgcolor: isCurrentTrack
+                                        ? "action.selected"
+                                        : "background.paper",
+                                    transition:
+                                        "background-color 150ms ease, border-color 150ms ease",
+                                    "&:hover": {
+                                        bgcolor: isCurrentTrack
+                                            ? "action.selected"
+                                            : "action.hover"
+                                    }
                                 }}
                             >
-                                {/* Album artwork */}
-                                <Avatar
-                                    variant="rounded"
-                                    src={track.imageUrl ?? undefined}
-                                    alt=""
-                                    sx={{
-                                        width: 44,
-                                        height: 44,
-                                        flexShrink: 0,
-                                        bgcolor: "action.selected"
-                                    }}
-                                >
-                                    ♪
-                                </Avatar>
-
-                                {/* Track information */}
-                                <Box
-                                    sx={{
-                                        flex: 1,
-                                        minWidth: 0,
-                                        overflow: "hidden"
-                                    }}
-                                >
-                                    <Typography
-                                        variant="body2"
-                                        sx={{
-                                            fontWeight: 600,
-                                            overflow: "hidden",
-                                            textOverflow: "ellipsis",
-                                            whiteSpace: "nowrap"
-                                        }}
-                                        title={track.name}
-                                    >
-                                        {track.name}
-                                    </Typography>
-
-                                    <Typography
-                                        variant="caption"
-                                        color="text.secondary"
-                                        sx={{
-                                            display: "block",
-                                            overflow: "hidden",
-                                            textOverflow: "ellipsis",
-                                            whiteSpace: "nowrap"
-                                        }}
-                                        title={track.artists.join(", ")}
-                                    >
-                                        {track.artists.join(", ")}
-                                    </Typography>
-
-                                    <Typography
-                                        variant="caption"
-                                        color="text.secondary"
-                                        sx={{
-                                            display: "block",
-                                            overflow: "hidden",
-                                            textOverflow: "ellipsis",
-                                            whiteSpace: "nowrap"
-                                        }}
-                                        title={track.albumName}
-                                    >
-                                        {track.albumName}
-                                    </Typography>
-                                </Box>
-
-                                {/* Duration and playback actions */}
                                 <Box
                                     sx={{
                                         display: "flex",
                                         alignItems: "center",
-                                        flexShrink: 0,
-                                        gap: 0.25
+                                        gap: 1,
+                                        minWidth: 0
                                     }}
                                 >
-                                    <Tooltip title={`Play ${track.name}`}>
-                                        <IconButton
-                                            aria-label={`Play ${track.name}`}
-                                            onClick={() =>
-                                                onPlayTrack(track, index)
-                                            }
-                                            sx={{
-                                                width: 44,
-                                                height: 44,
-                                                flexShrink: 0,
-                                                color: "text.secondary",
-                                                "&:hover": {
-                                                    color: "primary.main",
-                                                    bgcolor: "action.hover"
-                                                }
-                                            }}
-                                        >
-                                            <PlayArrowIcon />
-                                        </IconButton>
-                                    </Tooltip>
-
-                                    <Typography
-                                        variant="caption"
-                                        color="text.secondary"
+                                    <Avatar
+                                        variant="rounded"
+                                        src={track.imageUrl ?? undefined}
+                                        alt=""
                                         sx={{
-                                            fontVariantNumeric: "tabular-nums"
+                                            width: 44,
+                                            height: 44,
+                                            flexShrink: 0,
+                                            bgcolor: "action.selected"
                                         }}
                                     >
-                                        {formatDuration(track.durationMs)}
-                                    </Typography>
+                                        ♪
+                                    </Avatar>
 
-                                    <Tooltip
-                                        title={`Remove ${track.name} from playlist`}
+                                    <Box
+                                        sx={{
+                                            flex: 1,
+                                            minWidth: 0,
+                                            overflow: "hidden"
+                                        }}
                                     >
-                                        <span>
+                                        <Box
+                                            sx={{
+                                                display: "flex",
+                                                alignItems: "center",
+                                                minWidth: 0,
+                                                gap: 0.5
+                                            }}
+                                        >
+                                            <Typography
+                                                variant="body2"
+                                                sx={{
+                                                    fontWeight: 600,
+                                                    overflow: "hidden",
+                                                    textOverflow: "ellipsis",
+                                                    whiteSpace: "nowrap"
+                                                }}
+                                                title={track.name}
+                                            >
+                                                {track.name}
+                                            </Typography>
+
+                                            {isCurrentTrackPlaying && (
+                                                <Typography
+                                                    variant="caption"
+                                                    color="primary.main"
+                                                    sx={{
+                                                        fontWeight: 700,
+                                                        flexShrink: 0
+                                                    }}
+                                                >
+                                                    PLAYING
+                                                </Typography>
+                                            )}
+                                        </Box>
+
+                                        <Typography
+                                            variant="caption"
+                                            color="text.secondary"
+                                            sx={{
+                                                display: "block",
+                                                overflow: "hidden",
+                                                textOverflow: "ellipsis",
+                                                whiteSpace: "nowrap"
+                                            }}
+                                            title={track.artists.join(", ")}
+                                        >
+                                            {track.artists.join(", ")}
+                                        </Typography>
+
+                                        <Typography
+                                            variant="caption"
+                                            color="text.secondary"
+                                            sx={{
+                                                display: "block",
+                                                overflow: "hidden",
+                                                textOverflow: "ellipsis",
+                                                whiteSpace: "nowrap"
+                                            }}
+                                            title={track.albumName}
+                                        >
+                                            {track.albumName}
+                                        </Typography>
+                                    </Box>
+
+                                    <Box
+                                        sx={{
+                                            display: "flex",
+                                            alignItems: "center",
+                                            flexShrink: 0,
+                                            gap: 0.25
+                                        }}
+                                    >
+                                        <Tooltip
+                                            title={
+                                                isCurrentTrackPlaying
+                                                    ? `Pause ${track.name}`
+                                                    : `Play ${track.name}`
+                                            }
+                                        >
                                             <IconButton
-                                                aria-label={`Remove ${track.name} from playlist`}
-                                                onClick={() =>
-                                                    onRemoveTrack(track.uri)
+                                                aria-label={
+                                                    isCurrentTrackPlaying
+                                                        ? `Pause ${track.name}`
+                                                        : `Play ${track.name}`
                                                 }
-                                                disabled={isRemoving}
+                                                onClick={() =>
+                                                    onPlayTrack(track, index)
+                                                }
                                                 sx={{
                                                     width: 44,
                                                     height: 44,
                                                     flexShrink: 0,
-                                                    color: "text.secondary",
+                                                    color: isCurrentTrack
+                                                        ? "primary.main"
+                                                        : "text.secondary",
                                                     "&:hover": {
-                                                        color: "error.main",
+                                                        color: "primary.main",
                                                         bgcolor: "action.hover"
                                                     }
                                                 }}
                                             >
-                                                <DeleteOutlineIcon />
+                                                {isCurrentTrackPlaying ? (
+                                                    <PauseIcon />
+                                                ) : (
+                                                    <PlayArrowIcon />
+                                                )}
                                             </IconButton>
-                                        </span>
-                                    </Tooltip>
+                                        </Tooltip>
+
+                                        <Typography
+                                            variant="caption"
+                                            color="text.secondary"
+                                            sx={{
+                                                fontVariantNumeric: "tabular-nums"
+                                            }}
+                                        >
+                                            {formatDuration(track.durationMs)}
+                                        </Typography>
+
+                                        <Tooltip
+                                            title={`Remove ${track.name} from playlist`}
+                                        >
+                                            <span>
+                                                <IconButton
+                                                    aria-label={`Remove ${track.name} from playlist`}
+                                                    onClick={() =>
+                                                        onRemoveTrack(track.uri)
+                                                    }
+                                                    disabled={isRemoving}
+                                                    sx={{
+                                                        width: 44,
+                                                        height: 44,
+                                                        flexShrink: 0,
+                                                        color: "text.secondary",
+                                                        "&:hover": {
+                                                            color: "error.main",
+                                                            bgcolor: "action.hover"
+                                                        }
+                                                    }}
+                                                >
+                                                    <DeleteOutlineIcon />
+                                                </IconButton>
+                                            </span>
+                                        </Tooltip>
+                                    </Box>
                                 </Box>
-                            </Box>
-                        </Paper>
-                    </Box>
-                ))}
+                            </Paper>
+                        </Box>
+                    );
+                })}
             </Box>
         </Box>
     );

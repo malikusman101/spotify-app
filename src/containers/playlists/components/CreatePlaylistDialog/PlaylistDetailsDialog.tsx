@@ -23,9 +23,15 @@ import {
     useTheme
 } from "@mui/material";
 
-interface CreatePlaylistDialogProps {
+interface PlaylistDetailsDialogProps {
     open: boolean;
-    isCreating: boolean;
+    mode: "create" | "edit";
+    playlist?: {
+        id: string;
+        name: string;
+        description: string;
+    };
+    isSubmitting: boolean;
     error?: string;
     onClose: () => void;
     onSubmit: (data: {
@@ -37,9 +43,11 @@ interface CreatePlaylistDialogProps {
 const MAX_NAME_LENGTH = 100;
 const MAX_DESCRIPTION_LENGTH = 300;
 
-const CreatePlaylistDialog: FC<CreatePlaylistDialogProps> = ({
+const PlaylistDetailsDialog: FC<PlaylistDetailsDialogProps> = ({
     open,
-    isCreating,
+    mode,
+    playlist,
+    isSubmitting,
     error,
     onClose,
     onSubmit
@@ -54,19 +62,37 @@ const CreatePlaylistDialog: FC<CreatePlaylistDialogProps> = ({
     const nameHelperId = `${id}-name-helper`;
     const descriptionHelperId = `${id}-description-helper`;
 
+    const isEditMode = mode === "edit";
+    const isValidName = Boolean(name.trim());
+    const hasChanges =
+        name.trim() !== playlist?.name ||
+        description.trim() !== (playlist?.description ?? "");
+
     useEffect(() => {
         if (open) {
-            setName("");
-            setDescription("");
+            setName(isEditMode ? playlist?.name ?? "" : "");
+            setDescription(
+                isEditMode ? playlist?.description ?? "" : ""
+            );
         }
-    }, [open]);
+    }, [
+        open,
+        isEditMode,
+        playlist?.id,
+        playlist?.name,
+        playlist?.description
+    ]);
 
     const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
         event.preventDefault();
 
         const trimmedName = name.trim();
 
-        if (!trimmedName || isCreating) {
+        if (!trimmedName || isSubmitting) {
+            return;
+        }
+
+        if (isEditMode && (!playlist || !hasChanges)) {
             return;
         }
 
@@ -77,10 +103,22 @@ const CreatePlaylistDialog: FC<CreatePlaylistDialogProps> = ({
     };
 
     const handleClose = (): void => {
-        if (!isCreating) {
+        if (!isSubmitting) {
             onClose();
         }
     };
+
+    const title = isEditMode
+        ? "Edit playlist"
+        : "Create a playlist";
+
+    const submitLabel = isEditMode
+        ? "Save changes"
+        : "Create playlist";
+
+    const loadingLabel = isEditMode
+        ? "Saving..."
+        : "Creating...";
 
     return (
         <Dialog
@@ -97,11 +135,12 @@ const CreatePlaylistDialog: FC<CreatePlaylistDialogProps> = ({
                     id={`${id}-title`}
                     sx={{ pt: 3, px: 3, pb: 1 }}
                 >
-                    <Typography variant="h5"
+                    <Typography
+                        variant="h5"
                         component="span"
                         sx={{ fontWeight: 700 }}
                     >
-                        Create a playlist
+                        {title}
                     </Typography>
                 </DialogTitle>
 
@@ -112,8 +151,9 @@ const CreatePlaylistDialog: FC<CreatePlaylistDialogProps> = ({
                         color="text.secondary"
                         sx={{ mb: 3 }}
                     >
-                        Give your playlist a name and, if you like, add a
-                        description. You can change these details later.
+                        {isEditMode
+                            ? "Update your playlist name and description."
+                            : "Give your playlist a name and, if you like, add a description. You can change these details later."}
                     </Typography>
 
                     {error && (
@@ -133,8 +173,10 @@ const CreatePlaylistDialog: FC<CreatePlaylistDialogProps> = ({
                         label="Playlist name"
                         placeholder="My favorite songs"
                         value={name}
-                        onChange={(event) => setName(event.target.value)}
-                        disabled={isCreating}
+                        onChange={(event) =>
+                            setName(event.target.value)
+                        }
+                        disabled={isSubmitting}
                         slotProps={{
                             htmlInput: {
                                 maxLength: MAX_NAME_LENGTH,
@@ -158,7 +200,7 @@ const CreatePlaylistDialog: FC<CreatePlaylistDialogProps> = ({
                         onChange={(event) =>
                             setDescription(event.target.value)
                         }
-                        disabled={isCreating}
+                        disabled={isSubmitting}
                         slotProps={{
                             htmlInput: {
                                 maxLength: MAX_DESCRIPTION_LENGTH,
@@ -181,7 +223,7 @@ const CreatePlaylistDialog: FC<CreatePlaylistDialogProps> = ({
                 >
                     <Button
                         onClick={handleClose}
-                        disabled={isCreating}
+                        disabled={isSubmitting}
                         color="inherit"
                         sx={{ minHeight: 44 }}
                     >
@@ -191,9 +233,13 @@ const CreatePlaylistDialog: FC<CreatePlaylistDialogProps> = ({
                     <Button
                         type="submit"
                         variant="contained"
-                        disabled={!name.trim() || isCreating}
+                        disabled={
+                            !isValidName ||
+                            isSubmitting ||
+                            (isEditMode && (!playlist || !hasChanges))
+                        }
                         startIcon={
-                            isCreating ? (
+                            isSubmitting ? (
                                 <CircularProgress
                                     size={16}
                                     color="inherit"
@@ -205,7 +251,9 @@ const CreatePlaylistDialog: FC<CreatePlaylistDialogProps> = ({
                             minWidth: 120
                         }}
                     >
-                        {isCreating ? "Creating..." : "Create playlist"}
+                        {isSubmitting
+                            ? loadingLabel
+                            : submitLabel}
                     </Button>
                 </DialogActions>
             </Box>
@@ -213,4 +261,4 @@ const CreatePlaylistDialog: FC<CreatePlaylistDialogProps> = ({
     );
 };
 
-export default CreatePlaylistDialog;
+export default PlaylistDetailsDialog;

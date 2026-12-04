@@ -28,6 +28,9 @@ interface PlaylistsState {
     removePlaylistStatus: RequestStatus;
     removePlaylistError?: string;
 
+    updatePlaylistStatus: RequestStatus;
+    updatePlaylistError?: string;
+
 }
 
 const initialState: PlaylistsState = {
@@ -52,6 +55,9 @@ const initialState: PlaylistsState = {
 
     removePlaylistStatus: RequestStatus.IDLE,
     removePlaylistError: undefined,
+
+    updatePlaylistStatus: RequestStatus.IDLE,
+    updatePlaylistError: undefined,
 };
 
 const playlistsSlice = createSlice({
@@ -206,6 +212,47 @@ const playlistsSlice = createSlice({
             state.removePlaylistError = action.payload.message;
         },
 
+        updatePlaylist: (
+            state,
+            _action: PayloadAction<{
+                playlistId: string;
+                name: string;
+                description: string;
+            }>
+        ) => {
+            state.updatePlaylistStatus = RequestStatus.PENDING;
+            state.updatePlaylistError = undefined;
+        },
+
+        updatePlaylistSuccess: (
+            state,
+            action: PayloadAction<{
+                playlistId: string;
+                name: string;
+                description: string;
+            }>
+        ) => {
+            state.updatePlaylistStatus = RequestStatus.SUCCESS;
+            state.updatePlaylistError = undefined;
+
+            const playlist = state.items.find(
+                (item) => item.id === action.payload.playlistId
+            );
+
+            if (playlist) {
+                playlist.name = action.payload.name;
+                playlist.description = action.payload.description;
+            }
+        },
+
+        updatePlaylistFailed: (
+            state,
+            action: PayloadAction<ErrorPayload>
+        ) => {
+            state.updatePlaylistStatus = RequestStatus.ERROR;
+            state.updatePlaylistError = action.payload.message;
+        },
+
 
     }
 });
@@ -230,6 +277,9 @@ export const {
     removePlaylist,
     removePlaylistSuccess,
     removePlaylistFailed,
+    updatePlaylist,
+    updatePlaylistSuccess,
+    updatePlaylistFailed,
 
 } = playlistsSlice.actions;
 

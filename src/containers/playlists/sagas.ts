@@ -35,6 +35,9 @@ import {
     removePlaylist,
     removePlaylistSuccess,
     removePlaylistFailed,
+    updatePlaylist,
+    updatePlaylistSuccess,
+    updatePlaylistFailed,
 } from "./slice";
 
 import { Playlist, Track } from "./types";
@@ -111,6 +114,7 @@ interface RemovePlaylistItemsRequest {
         uri: string;
     }[];
 }
+
 
 
 
@@ -583,6 +587,76 @@ function* removePlaylistSaga(
 
 
 
+interface UpdatePlaylistRequest {
+    name: string;
+    description: string;
+}
+
+function requestUpdatePlaylist(
+    playlistId: string,
+    accessToken: string,
+    playlistData: UpdatePlaylistRequest
+): Promise<AxiosResponse<void>> {
+    return axios.put<void>(
+        `https://api.spotify.com/v1/playlists/${playlistId}`,
+        playlistData,
+        {
+            headers: {
+                Authorization: `Bearer ${accessToken}`,
+                "Content-Type": "application/json"
+            }
+        }
+    );
+}
+
+
+function* updatePlaylistSaga(
+    action: ReturnType<typeof updatePlaylist>
+): SagaIterator {
+    try {
+        const accessToken: string | undefined = yield select(
+            selectAccessToken
+        );
+
+        if (!accessToken) {
+            yield put(
+                updatePlaylistFailed({
+                    message: "No access token available. Please sign in again."
+                })
+            );
+            return;
+        }
+
+        const { playlistId, name, description } = action.payload;
+
+        yield call(
+            requestUpdatePlaylist,
+            playlistId,
+            accessToken,
+            {
+                name: name.trim(),
+                description: description.trim()
+            }
+        );
+
+        yield put(
+            updatePlaylistSuccess({
+                playlistId,
+                name: name.trim(),
+                description: description.trim()
+            })
+        );
+
+    } catch (error: unknown) {
+        const message = axios.isAxiosError(error)
+            ? error.response?.data?.error?.message ?? error.message
+            : error instanceof Error
+                ? error.message
+                : "Failed to update playlist";
+
+        yield put(updatePlaylistFailed({ message }));
+    }
+}
 
 export default function* playlistsSaga(): SagaIterator {
     yield takeLatest(fetchPlaylists.type, fetchPlaylistsSaga);
@@ -591,6 +665,7 @@ export default function* playlistsSaga(): SagaIterator {
 
     yield takeLeading(createPlaylist.type, createPlaylistSaga);
     yield takeLeading(removePlaylist.type, removePlaylistSaga);
+    yield takeLeading(updatePlaylist.type, updatePlaylistSaga);
 
     yield takeLatest(removeTrack.type, removeTrackSaga);
     yield takeLeading(addTrack.type, addTrackSaga);
