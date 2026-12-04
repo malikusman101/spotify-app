@@ -15,6 +15,7 @@ import Tooltip from "@mui/material/Tooltip";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 
 import { Track } from "../../../playlists/types";
+import PauseIcon from "@mui/icons-material/Pause";
 
 interface SearchResultsProps {
     tracks: Track[];
@@ -35,6 +36,8 @@ interface SearchResultsProps {
 
     // Playback
     onPlayTrack: (track: Track, index: number) => void;
+    isPlaying: boolean;
+    currentlyPlayingUri: string | null;
 }
 
 const SearchResults: FC<SearchResultsProps> = ({
@@ -49,7 +52,9 @@ const SearchResults: FC<SearchResultsProps> = ({
     onAddTrack,
     isAddingTrack,
     canAddTracks,
-    onPlayTrack
+    onPlayTrack,
+    isPlaying,
+    currentlyPlayingUri
 }): ReactElement => {
     if (isLoading) {
         return (
@@ -91,6 +96,7 @@ const SearchResults: FC<SearchResultsProps> = ({
         );
     }
 
+
     return (
         <Box
             component="section"
@@ -112,100 +118,126 @@ const SearchResults: FC<SearchResultsProps> = ({
                     gap: 1
                 }}
             >
-                {tracks.map((track, index) => (
-                    <Paper
-                        component="li"
-                        key={`${track.uri}-${index}`}
-                        elevation={1}
-                        sx={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 2,
-                            p: 2,
-                            minWidth: 0
-                        }}
-                    >
-                        <Avatar
-                            variant="rounded"
-                            src={track.imageUrl ?? undefined}
-                            alt=""
+                {tracks.map((track, index) => {
+                    const isCurrentTrack =
+                        track.uri === currentlyPlayingUri;
+
+                    const isCurrentTrackPlaying =
+                        isCurrentTrack && isPlaying;
+
+                    return (
+                        <Paper
+                            component="li"
+                            key={`${track.uri}-${index}`}
+                            elevation={1}
                             sx={{
-                                width: 52,
-                                height: 52,
-                                flexShrink: 0
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 2,
+                                p: 2,
+                                minWidth: 0
                             }}
                         >
-                            {track.name.charAt(0)}
-                        </Avatar>
-
-                        <Box sx={{ minWidth: 0, flex: 1 }}>
-                            <Typography
-                                variant="body1"
-                                sx={{ fontWeight: 600 }}
-                                noWrap
-                            >
-                                {track.name}
-                            </Typography>
-
-                            <Typography
-                                variant="body2"
-                                color="text.secondary"
-                                noWrap
-                            >
-                                {track.artists.join(", ")}
-                            </Typography>
-
-                            <Typography
-                                variant="caption"
-                                color="text.secondary"
-                                noWrap
-                            >
-                                {track.albumName}
-                            </Typography>
-                        </Box>
-
-                        <Tooltip title={`Play ${track.name}`}>
-                            <IconButton
-                                aria-label={`Play ${track.name}`}
-                                onClick={() => onPlayTrack(track, index)}
+                            <Avatar
+                                variant="rounded"
+                                src={track.imageUrl ?? undefined}
+                                alt=""
                                 sx={{
-                                    width: 44,
-                                    height: 44,
-                                    flexShrink: 0,
-                                    color: "text.secondary",
-                                    "&:hover": {
-                                        color: "primary.main",
-                                        bgcolor: "action.hover"
-                                    }
+                                    width: 52,
+                                    height: 52,
+                                    flexShrink: 0
                                 }}
                             >
-                                <PlayArrowIcon />
-                            </IconButton>
-                        </Tooltip>
+                                {track.name.charAt(0)}
+                            </Avatar>
 
-                        <Button
-                            variant="contained"
-                            size="small"
-                            onClick={() => onAddTrack(track.uri)}
-                            disabled={!canAddTracks || isAddingTrack}
-                            aria-label={`Add ${track.name} to selected playlist`}
-                            sx={{
-                                flexShrink: 0,
-                                minWidth: 64
-                            }}
-                        >
-                            {isAddingTrack ? (
-                                <CircularProgress
-                                    size={18}
-                                    color="inherit"
-                                    aria-label="Adding track"
-                                />
-                            ) : (
-                                "Add"
-                            )}
-                        </Button>
-                    </Paper>
-                ))}
+                            <Box sx={{ minWidth: 0, flex: 1 }}>
+                                <Typography
+                                    variant="body1"
+                                    sx={{ fontWeight: 600 }}
+                                    noWrap
+                                >
+                                    {track.name}
+                                </Typography>
+
+                                <Typography
+                                    variant="body2"
+                                    color="text.secondary"
+                                    noWrap
+                                >
+                                    {track.artists.join(", ")}
+                                </Typography>
+
+                                <Typography
+                                    variant="caption"
+                                    color="text.secondary"
+                                    noWrap
+                                >
+                                    {track.albumName}
+                                </Typography>
+                            </Box>
+
+                            <Tooltip
+                                title={
+                                    isCurrentTrackPlaying
+                                        ? `Pause ${track.name}`
+                                        : `Play ${track.name}`
+                                }
+                            >
+                                <IconButton
+                                    aria-label={
+                                        isCurrentTrackPlaying
+                                            ? `Pause ${track.name}`
+                                            : `Play ${track.name}`
+                                    }
+                                    onClick={() =>
+                                        onPlayTrack(track, index)
+                                    }
+                                    sx={{
+                                        width: 44,
+                                        height: 44,
+                                        flexShrink: 0,
+                                        color: isCurrentTrack
+                                            ? "primary.main"
+                                            : "text.secondary",
+                                        "&:hover": {
+                                            color: "primary.main",
+                                            bgcolor: "action.hover"
+                                        }
+                                    }}
+                                >
+                                    {isCurrentTrackPlaying ? (
+                                        <PauseIcon />
+                                    ) : (
+                                        <PlayArrowIcon />
+                                    )}
+                                </IconButton>
+                            </Tooltip>
+
+                            <Button
+                                variant="contained"
+                                size="small"
+                                onClick={() => onAddTrack(track.uri)}
+                                disabled={!canAddTracks || isAddingTrack}
+                                aria-label={`Add ${track.name} to selected playlist`}
+                                sx={{
+                                    flexShrink: 0,
+                                    minWidth: 64
+                                }}
+                            >
+                                {isAddingTrack ? (
+                                    <CircularProgress
+                                        size={18}
+                                        color="inherit"
+                                        aria-label="Adding track"
+                                    />
+                                ) : (
+                                    "Add"
+                                )}
+                            </Button>
+                        </Paper>
+                    )
+                })}
             </Box>
 
             {loadMoreError && (

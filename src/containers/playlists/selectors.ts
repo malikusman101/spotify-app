@@ -74,3 +74,9 @@ export const selectRemovePlaylistStatus = (state: RootState) =>
 
 export const selectRemovePlaylistError = (state: RootState) =>
     state.playlists.removePlaylistError;
+
+export const selectUpdatePlaylistStatus = (state: RootState) =>
+    state.playlists.updatePlaylistStatus;
+
+export const selectUpdatePlaylistError = (state: RootState) =>
+    state.playlists.updatePlaylistError;

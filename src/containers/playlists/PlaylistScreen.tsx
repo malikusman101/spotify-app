@@ -1,4 +1,3 @@
-
 import { FC, ReactElement, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
@@ -16,11 +15,10 @@ import { hiddenScrollbar } from "../../theme/theme";
 
 import SearchContainer from "../search/SearchContainer";
 
-import CreatePlaylistDialog from "./components/CreatePlaylistDialog/CreatePlaylistDialog";
 import PlaylistSidebar from "./components/PlaylistSidebar";
 import SelectedPlaylistPanel from "./components/SelectedPlaylistPanel/SelectedPlaylistPanel";
 
-import { playTrackFromQueue } from "../player/slice";
+import { pausePlayback, playTrackFromQueue, resumePlayback } from "../player/slice";
 
 import {
     selectPlaylists,
@@ -35,17 +33,28 @@ import {
     selectRemoveTrackError,
     selectCreatePlaylistStatus,
     selectRemovePlaylistStatus,
-    selectRemovePlaylistError
+    selectRemovePlaylistError,
+    selectUpdatePlaylistStatus,
+    selectUpdatePlaylistError,
 } from "./selectors";
 
 import {
     removeTrack,
     selectPlaylist,
     createPlaylist,
-    removePlaylist
+    removePlaylist,
+    updatePlaylist
 } from "./slice";
 
+import {
+    selectCurrentTrack,
+    selectIsPlaying
+} from "../player/selectors";
+
 import { Track } from "./types";
+import PlaylistDetailsDialog from "./components/CreatePlaylistDialog/PlaylistDetailsDialog";
+
+type DialogMode = "create" | "edit" | null;
 
 const PlaylistScreen: FC = (): ReactElement => {
     const dispatch = useDispatch<AppDispatch>();
@@ -75,16 +84,48 @@ const PlaylistScreen: FC = (): ReactElement => {
     const removePlaylistStatus = useSelector(selectRemovePlaylistStatus);
     const removePlaylistError = useSelector(selectRemovePlaylistError);
 
-    const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+    // Update playlist state
+    const updatePlaylistStatus = useSelector(selectUpdatePlaylistStatus);
+    const rawUpdatePlaylistError = useSelector(selectUpdatePlaylistError);
+
+    const currentlyPlayingTrack = useSelector(selectCurrentTrack);
+const isPlaying = useSelector(selectIsPlaying);
+
+const currentlyPlayingUri = currentlyPlayingTrack?.uri ?? null;
+
+    const updatePlaylistError =
+        typeof rawUpdatePlaylistError === "string"
+            ? rawUpdatePlaylistError
+            : undefined;
+
+    const [dialogMode, setDialogMode] = useState<DialogMode>(null);
     const [isLibraryDrawerOpen, setIsLibraryDrawerOpen] = useState(false);
 
-    // Close the create dialog after successful creation
-    useEffect(() => {
-        if (createPlaylistStatus === RequestStatus.SUCCESS) {
-            setIsCreateDialogOpen(false);
-        }
-    }, [createPlaylistStatus]);
+    const isCreating =
+        createPlaylistStatus === RequestStatus.PENDING;
 
+    const isUpdating =
+        updatePlaylistStatus === RequestStatus.PENDING;
+
+    const isSubmitting = dialogMode === "edit" ? isUpdating : isCreating;
+
+    const dialogError =
+        dialogMode === "edit" &&
+            updatePlaylistStatus === RequestStatus.ERROR
+            ? updatePlaylistError
+            : undefined;
+
+    // Close the dialog after a successful create or update
+    useEffect(() => {
+        if (
+            createPlaylistStatus === RequestStatus.SUCCESS ||
+            updatePlaylistStatus === RequestStatus.SUCCESS
+        ) {
+            setDialogMode(null);
+        }
+    }, [createPlaylistStatus, updatePlaylistStatus]);
+
+    // Playlist handlers
     const handleSelectPlaylist = (playlistId: string): void => {
         dispatch(selectPlaylist(playlistId));
         setIsLibraryDrawerOpen(false);
@@ -94,24 +135,44 @@ const PlaylistScreen: FC = (): ReactElement => {
         dispatch(removeTrack(trackUri));
     };
 
-    const handleCreatePlaylist = (data: {
-        name: string;
-        description: string;
-    }): void => {
-        dispatch(createPlaylist(data));
-    };
-
     const handleRemovePlaylist = (playlistId: string): void => {
         dispatch(removePlaylist(playlistId));
     };
 
-    // Dialog and drawer handlers
-    const handleOpenCreateDialog = (): void => {
-        setIsCreateDialogOpen(true);
+    const handleSubmitPlaylistDetails = (data: {
+        name: string;
+        description: string;
+    }): void => {
+        if (dialogMode === "create") {
+            dispatch(createPlaylist(data));
+            return;
+        }
+
+        if (dialogMode === "edit" && selectedPlaylist) {
+            dispatch(
+                updatePlaylist({
+                    playlistId: selectedPlaylist.id,
+                    ...data
+                })
+            );
+        }
     };
 
-    const handleCloseCreateDialog = (): void => {
-        setIsCreateDialogOpen(false);
+    // Dialog handler
+    const handleOpenCreateDialog = (): void => {
+        setDialogMode("create");
+    };
+
+    const handleOpenEditDialog = (): void => {
+        if (selectedPlaylist) {
+            setDialogMode("edit");
+        }
+    };
+
+    const handleCloseDialog = (): void => {
+        if (!isCreating && !isUpdating) {
+            setDialogMode(null);
+        }
     };
 
     const handleOpenLibraryDrawer = (): void => {
@@ -121,8 +182,17 @@ const PlaylistScreen: FC = (): ReactElement => {
     const handleCloseLibraryDrawer = (): void => {
         setIsLibraryDrawerOpen(false);
     };
-
     const handlePlayTrack = (track: Track, index: number): void => {
+        if (currentlyPlayingUri === track.uri) {
+            if (isPlaying) {
+                dispatch(pausePlayback());
+            } else {
+                dispatch(resumePlayback());
+            }
+    
+            return;
+        }
+    
         dispatch(
             playTrackFromQueue({
                 track,
@@ -322,17 +392,30 @@ const PlaylistScreen: FC = (): ReactElement => {
                         }
                         onRemoveTrack={handleRemoveTrack}
                         onPlayTrack={handlePlayTrack}
+                        onEditPlaylist={handleOpenEditDialog}
+                        currentlyPlayingUri={currentlyPlayingUri}
+                        isPlaying={isPlaying}
+
                     />
                 </Box>
             </Box>
 
-            <CreatePlaylistDialog
-                open={isCreateDialogOpen}
-                isCreating={
-                    createPlaylistStatus === RequestStatus.PENDING
+            <PlaylistDetailsDialog
+                open={dialogMode !== null}
+                mode={dialogMode ?? "create"}
+                playlist={
+                    dialogMode === "edit" && selectedPlaylist
+                        ? {
+                            id: selectedPlaylist.id,
+                            name: selectedPlaylist.name,
+                            description: selectedPlaylist.description ?? ""
+                        }
+                        : undefined
                 }
-                onClose={handleCloseCreateDialog}
-                onSubmit={handleCreatePlaylist}
+                isSubmitting={isSubmitting}
+                error={dialogError}
+                onClose={handleCloseDialog}
+                onSubmit={handleSubmitPlaylistDetails}
             />
         </Box>
     );

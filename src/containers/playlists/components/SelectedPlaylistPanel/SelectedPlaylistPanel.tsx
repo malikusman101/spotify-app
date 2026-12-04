@@ -1,9 +1,11 @@
-
 import { FC, ReactElement } from "react";
-import { Box, Typography } from "@mui/material";
+
 
 import { Playlist, Track } from "../../types";
 import TrackList from "../TrackList/TrackList";
+
+import { Box, Typography, IconButton, Tooltip } from "@mui/material";
+import { EditOutlined } from "@mui/icons-material";
 
 interface SelectedPlaylistPanelProps {
     playlist: Playlist | null;
@@ -13,6 +15,9 @@ interface SelectedPlaylistPanelProps {
     isRemoving: boolean;
     onRemoveTrack: (trackUri: string) => void;
     onPlayTrack: (track: Track, index: number) => void;
+    onEditPlaylist: () => void;
+    currentlyPlayingUri: string | null;
+    isPlaying: boolean;
 }
 
 const SelectedPlaylistPanel: FC<SelectedPlaylistPanelProps> = ({
@@ -22,7 +27,10 @@ const SelectedPlaylistPanel: FC<SelectedPlaylistPanelProps> = ({
     error,
     isRemoving,
     onRemoveTrack,
-    onPlayTrack
+    onPlayTrack,
+    onEditPlaylist,
+    currentlyPlayingUri,
+    isPlaying
 }): ReactElement => {
     if (!playlist) {
         return (
@@ -67,7 +75,14 @@ const SelectedPlaylistPanel: FC<SelectedPlaylistPanelProps> = ({
                 gap: 2
             }}
         >
-            <Box>
+            <Box
+                sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 1,
+                    minWidth: 0
+                }}
+            >
                 <Typography
                     id="selected-playlist-heading"
                     variant="h5"
@@ -77,23 +92,16 @@ const SelectedPlaylistPanel: FC<SelectedPlaylistPanelProps> = ({
                     {playlist.name}
                 </Typography>
 
-                {playlist.description && (
-                    <Typography
-                        color="text.secondary"
-                        variant="body2"
-                        sx={{ mt: 0.5, overflowWrap: "anywhere" }}
+                <Tooltip title="Edit playlist">
+                    <IconButton
+                        aria-label={`Edit ${playlist.name}`}
+                        onClick={onEditPlaylist}
+                        size="small"
+                        sx={{ flexShrink: 0 }}
                     >
-                        {playlist.description}
-                    </Typography>
-                )}
-
-                <Typography
-                    color="text.secondary"
-                    variant="body2"
-                    sx={{ mt: 1 }}
-                >
-                    {playlist.trackCount} tracks
-                </Typography>
+                        <EditOutlined fontSize="small" />
+                    </IconButton>
+                </Tooltip>
             </Box>
 
             <TrackList
@@ -103,6 +111,8 @@ const SelectedPlaylistPanel: FC<SelectedPlaylistPanelProps> = ({
                 isRemoving={isRemoving}
                 onRemoveTrack={onRemoveTrack}
                 onPlayTrack={onPlayTrack}
+                currentlyPlayingUri={currentlyPlayingUri}
+                isPlaying={isPlaying}
             />
         </Box>
     );

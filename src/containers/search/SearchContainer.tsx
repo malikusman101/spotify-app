@@ -7,14 +7,15 @@ import { AppDispatch } from "../../store/store";
 import { RequestStatus } from "../../types/requests";
 import { hiddenScrollbar } from "../../theme/theme";
 import { Track } from "../playlists/types";
-import { playTrackFromQueue } from "../player/slice";
+import { pausePlayback, playTrackFromQueue, resumePlayback } from "../player/slice";
 
 import { addTrack } from "../playlists/slice";
 
 import {
     selectAddTrackStatus,
     selectAddTrackError,
-    selectSelectedPlaylistId
+    selectSelectedPlaylistId,
+    selectPlaylistTracks
 } from "../playlists/selectors";
 
 import SearchBar from "./components/SearchBar/SearchBar";
@@ -34,6 +35,7 @@ import {
     selectLoadMoreStatus,
     selectLoadMoreError
 } from "./selectors";
+import { selectCurrentTrack, selectIsPlaying } from "../player/selectors";
 
 const SearchContainer: FC = (): ReactElement => {
     const dispatch = useDispatch<AppDispatch>();
@@ -53,6 +55,13 @@ const SearchContainer: FC = (): ReactElement => {
     const selectedPlaylistId = useSelector(selectSelectedPlaylistId);
     const addTrackStatus = useSelector(selectAddTrackStatus);
     const addTrackError = useSelector(selectAddTrackError);
+
+    const currentlyPlayingTrack = useSelector(selectCurrentTrack);
+    const isPlaying = useSelector(selectIsPlaying);
+    const tracks = useSelector(selectPlaylistTracks);
+
+
+    const currentlyPlayingUri = currentlyPlayingTrack?.uri ?? null;
 
     const handleSearchChange = (value: string): void => {
         dispatch(searchTracks(value));
@@ -78,14 +87,21 @@ const SearchContainer: FC = (): ReactElement => {
         dispatch(addTrack(trackUri));
     };
 
-    const handlePlayTrack = (
-        track: Track,
-        index: number
-    ): void => {
+    const handlePlayTrack = (track: Track, index: number): void => {
+        if (currentlyPlayingUri === track.uri) {
+            if (isPlaying) {
+                dispatch(pausePlayback());
+            } else {
+                dispatch(resumePlayback());
+            }
+
+            return;
+        }
+
         dispatch(
             playTrackFromQueue({
                 track,
-                queue: results,
+                queue: tracks,
                 currentIndex: index
             })
         );
@@ -170,6 +186,8 @@ const SearchContainer: FC = (): ReactElement => {
                         addTrackStatus === RequestStatus.PENDING
                     }
                     canAddTracks={Boolean(selectedPlaylistId)}
+                    isPlaying={isPlaying}
+                    currentlyPlayingUri={currentlyPlayingUri}
                 />
             </Box>
         </Box>
