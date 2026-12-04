@@ -1,12 +1,27 @@
 import { createSelector } from "@reduxjs/toolkit";
 
 import { RootState } from "../../store/store";
+import { RequestStatus } from "../../types/requests";
 
 const selectPlaylistsState = (state: RootState) => state.playlists
 
 export const selectPlaylists = createSelector(
     selectPlaylistsState,
-    (playlists) => playlists.items
+    (playlists) => {
+        const hasLiveTracks =
+            Boolean(playlists.selectedPlaylistId) &&
+            playlists.tracksStatus === RequestStatus.SUCCESS;
+
+        if (!hasLiveTracks) {
+            return playlists.items;
+        }
+
+        return playlists.items.map((playlist) =>
+            playlist.id === playlists.selectedPlaylistId
+                ? { ...playlist, trackCount: playlists.tracks.length }
+                : playlist
+        );
+    }
 )
 
 export const selectPlaylistsStatus = createSelector(
