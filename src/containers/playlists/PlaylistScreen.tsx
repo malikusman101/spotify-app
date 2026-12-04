@@ -12,6 +12,7 @@ import LibraryMusicIcon from "@mui/icons-material/LibraryMusic";
 
 import { AppDispatch } from "../../store/store";
 import { RequestStatus } from "../../types/requests";
+import { hiddenScrollbar } from "../../theme/theme";
 
 import SearchContainer from "../search/SearchContainer";
 
@@ -240,7 +241,8 @@ const PlaylistScreen: FC = (): ReactElement => {
                         borderRadius: 2,
                         bgcolor: "background.paper",
                         overflowY: "auto",
-                        overflowX: "hidden"
+                        overflowX: "hidden",
+                        ...hiddenScrollbar
                     }}
                 >
                     {sidebar}
@@ -298,7 +300,8 @@ const PlaylistScreen: FC = (): ReactElement => {
                             xs: "visible",
                             md: "auto"
                         },
-                        overflowX: "hidden"
+                        overflowX: "hidden",
+                        ...hiddenScrollbar
                     }}
                 >
                     <SelectedPlaylistPanel

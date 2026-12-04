@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 
 import { AppDispatch } from "../../store/store";
 import { RequestStatus } from "../../types/requests";
+import { hiddenScrollbar } from "../../theme/theme";
 import { Track } from "../playlists/types";
 import { playTrackFromQueue } from "../player/slice";
 
@@ -144,7 +145,8 @@ const SearchContainer: FC = (): ReactElement => {
                     minWidth: 0,
                     overflowY: "auto",
                     overflowX: "hidden",
-                    overscrollBehavior: "contain"
+                    overscrollBehavior: "contain",
+                    ...hiddenScrollbar
                 }}
             >
                 <SearchResults

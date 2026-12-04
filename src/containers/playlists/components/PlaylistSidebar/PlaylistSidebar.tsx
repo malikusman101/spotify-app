@@ -25,6 +25,7 @@ import AddIcon from "@mui/icons-material/Add";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlineRounded";
 
 import { Playlist } from "../../types";
+import { hiddenScrollbar } from "../../../../theme/theme";
 
 interface PlaylistSidebarProps {
     playlists: Playlist[];
@@ -87,7 +88,8 @@ const PlaylistSidebar: FC<PlaylistSidebarProps> = ({
                 height: "100%",
                 display: "flex",
                 flexDirection: "column",
-                overflowY: "auto"
+                overflowY: "auto",
+                ...hiddenScrollbar
             }}
         >
             <Typography

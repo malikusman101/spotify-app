@@ -4,6 +4,16 @@ import { createTheme, PaletteMode } from "@mui/material";
 import { getPalette } from "./palette";
 import { typography } from "./typography";
 
+export const hiddenScrollbar = {
+    scrollbarWidth: "none",
+    msOverflowStyle: "none",
+    "&::-webkit-scrollbar": {
+        width: 0,
+        height: 0,
+        display: "none"
+    }
+} as const;
+
 export const createAppTheme = (mode: PaletteMode) => {
     return createTheme({
         palette: getPalette(mode),
@@ -14,9 +24,13 @@ export const createAppTheme = (mode: PaletteMode) => {
         components: {
             MuiCssBaseline: {
                 styleOverrides: {
+                    html: {
+                        colorScheme: mode
+                    },
                     body: {
                         margin: 0,
                         minWidth: 320,
+                        colorScheme: mode,
                         backgroundColor: getPalette(mode).background.default
                     },
                     "*": {
