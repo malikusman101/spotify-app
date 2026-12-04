@@ -2,7 +2,7 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 import { ErrorPayload, RequestStatus } from "../../types/requests";
-import { Playlist, Track } from "./types";
+import { Playlist, Track, TrackSort } from "./types";
 
 interface PlaylistsState {
     items: Playlist[];
@@ -15,6 +15,7 @@ interface PlaylistsState {
     tracks: Track[];
     tracksStatus: RequestStatus;
     tracksError?: string;
+    trackSort: TrackSort;
 
     removeTrackStatus: RequestStatus;
     removeTrackError?: string;
@@ -42,6 +43,7 @@ const initialState: PlaylistsState = {
     tracks: [],
     tracksStatus: RequestStatus.IDLE,
     tracksError: undefined,
+    trackSort: { field: null, direction: "asc" },
 
     removeTrackStatus: RequestStatus.IDLE,
     removeTrackError: undefined,
@@ -92,6 +94,10 @@ const playlistsSlice = createSlice({
             state.status = RequestStatus.ERROR;
             state.error = action.payload.message;
         },
+        setTrackSort: (state, action: PayloadAction<TrackSort>) => {
+            state.trackSort = action.payload;
+        },
+
         selectPlaylist: (state, action: PayloadAction<string>) => {
             state.selectedPlaylistId = action.payload;
             state.tracks = [];
@@ -262,6 +268,7 @@ export const {
     fetchPlaylistsSuccess,
     fetchPlaylistsFailed,
     selectPlaylist,
+    setTrackSort,
     fetchPlaylistTracks,
     fetchPlaylistTracksSuccess,
     fetchPlaylistTracksFailed,

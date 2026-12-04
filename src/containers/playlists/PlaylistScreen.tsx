@@ -26,7 +26,8 @@ import {
     selectPlaylistsError,
     selectSelectedPlaylistId,
     selectSelectedPlaylist,
-    selectPlaylistTracks,
+    selectSortedPlaylistTracks,
+    selectTrackSort,
     selectPlaylistTracksStatus,
     selectPlaylistTracksError,
     selectRemoveTrackStatus,
@@ -43,7 +44,8 @@ import {
     selectPlaylist,
     createPlaylist,
     removePlaylist,
-    updatePlaylist
+    updatePlaylist,
+    setTrackSort
 } from "./slice";
 
 import {
@@ -51,7 +53,7 @@ import {
     selectIsPlaying
 } from "../player/selectors";
 
-import { Track } from "./types";
+import { Track, TrackSort } from "./types";
 import PlaylistDetailsDialog from "./components/CreatePlaylistDialog/PlaylistDetailsDialog";
 
 type DialogMode = "create" | "edit" | null;
@@ -69,7 +71,8 @@ const PlaylistScreen: FC = (): ReactElement => {
     const selectedPlaylist = useSelector(selectSelectedPlaylist);
 
     // Selected playlist tracks state
-    const tracks = useSelector(selectPlaylistTracks);
+    const tracks = useSelector(selectSortedPlaylistTracks);
+    const trackSort = useSelector(selectTrackSort);
     const tracksStatus = useSelector(selectPlaylistTracksStatus);
     const tracksError = useSelector(selectPlaylistTracksError);
 
@@ -385,6 +388,10 @@ const currentlyPlayingUri = currentlyPlayingTrack?.uri ?? null;
                         }
                         isRemoving={
                             removeTrackStatus === RequestStatus.PENDING
+                        }
+                        sort={trackSort}
+                        onSortChange={(sort: TrackSort) =>
+                            dispatch(setTrackSort(sort))
                         }
                         onRemoveTrack={handleRemoveTrack}
                         onPlayTrack={handlePlayTrack}

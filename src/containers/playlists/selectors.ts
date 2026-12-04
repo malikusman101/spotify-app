@@ -2,6 +2,7 @@ import { createSelector } from "@reduxjs/toolkit";
 
 import { RootState } from "../../store/store";
 import { RequestStatus } from "../../types/requests";
+import { Track, TrackSortField } from "./types";
 
 const selectPlaylistsState = (state: RootState) => state.playlists
 
@@ -60,6 +61,50 @@ export const selectPlaylistTracks = createSelector(
 export const selectPlaylistTracksError = createSelector(
     selectPlaylistsState,
     (playlists) => playlists.tracksError
+);
+
+export const selectTrackSort = createSelector(
+    selectPlaylistsState,
+    (playlists) => playlists.trackSort
+);
+
+const compareTracks = (
+    firstTrack: Track,
+    secondTrack: Track,
+    field: TrackSortField
+): number => {
+    if (field === "durationMs") {
+        return firstTrack.durationMs - secondTrack.durationMs;
+    }
+
+    const left =
+        field === "artists"
+            ? firstTrack.artists.join(", ")
+            : firstTrack[field];
+
+    const right =
+        field === "artists"
+            ? secondTrack.artists.join(", ")
+            : secondTrack[field];
+
+    return left.localeCompare(right, undefined, {
+        numeric: true,
+        sensitivity: "base"
+    });
+};
+
+export const selectSortedPlaylistTracks = createSelector(
+    selectPlaylistTracks,
+    selectTrackSort,
+    (tracks, { field, direction }) => {
+        if (!field) {
+            return tracks;
+        }
+
+        const sign = direction === "desc" ? -1 : 1;
+
+        return [...tracks].sort((firstTrack, secondTrack) => sign * compareTracks(firstTrack, secondTrack, field));
+    }
 );
 
 export const selectRemoveTrackStatus = createSelector(
