@@ -236,11 +236,11 @@ const currentlyPlayingUri = currentlyPlayingTrack?.uri ?? null;
                 minWidth: 0,
                 height: {
                     xs: "auto",
-                    md: "calc(100dvh - 64px - var(--player-height, 96px))"
+                    lg: "calc(100dvh - 64px - var(--player-height, 96px))"
                 },
                 minHeight: {
                     xs: "auto",
-                    md: 0
+                    lg: 0
                 },
                 p: { xs: 2, sm: 3, lg: 3 },
                 boxSizing: "border-box"
@@ -296,7 +296,7 @@ const currentlyPlayingUri = currentlyPlayingTrack?.uri ?? null;
                     minWidth: 0,
                     height: {
                         xs: "auto",
-                        md: "100%"
+                        lg: "100%"
                     },
                     minHeight: 0
                 }}
@@ -304,6 +304,8 @@ const currentlyPlayingUri = currentlyPlayingTrack?.uri ?? null;
                 <Box
                     sx={{
                         display: { xs: "none", md: "block" },
+                        alignSelf: { md: "start", lg: "stretch" },
+                        maxHeight: { md: "70dvh", lg: "none" },
                         minWidth: 0,
                         minHeight: 0,
                         border: 1,
@@ -323,13 +325,10 @@ const currentlyPlayingUri = currentlyPlayingTrack?.uri ?? null;
                         display: "flex",
                         flexDirection: "column",
                         minWidth: 0,
-                        minHeight: {
-                            xs: 500,
-                            md: 0
-                        },
+                        minHeight: 0,
                         height: {
                             xs: "auto",
-                            md: "100%"
+                            lg: "100%"
                         },
                         border: { xs: 0, md: 1 },
                         borderColor: "divider",
@@ -339,7 +338,7 @@ const currentlyPlayingUri = currentlyPlayingTrack?.uri ?? null;
                             md: "background.paper"
                         },
                         p: { xs: 0, md: 2, lg: 3 },
-                        overflow: "hidden"
+                        overflow: { xs: "visible", lg: "hidden" }
                     }}
                 >
                     <SearchContainer />
@@ -348,17 +347,14 @@ const currentlyPlayingUri = currentlyPlayingTrack?.uri ?? null;
                 <Box
                     sx={{
                         minWidth: 0,
-                        minHeight: {
-                            xs: 300,
-                            md: 0
-                        },
+                        minHeight: 0,
                         height: {
                             xs: "auto",
-                            md: "100%"
+                            lg: "100%"
                         },
                         gridColumn: {
                             xs: "auto",
-                            md: "2 / -1",
+                            md: "1 / -1",
                             lg: "auto"
                         },
                         border: 1,
@@ -368,7 +364,7 @@ const currentlyPlayingUri = currentlyPlayingTrack?.uri ?? null;
                         p: { xs: 2, sm: 3 },
                         overflowY: {
                             xs: "visible",
-                            md: "auto"
+                            lg: "auto"
                         },
                         overflowX: "hidden",
                         ...hiddenScrollbar
