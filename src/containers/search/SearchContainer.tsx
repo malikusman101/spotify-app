@@ -114,7 +114,7 @@ const SearchContainer: FC = (): ReactElement => {
             sx={{
                 display: "flex",
                 flexDirection: "column",
-                height: "100%",
+                height: { xs: "auto", lg: "100%" },
                 minHeight: 0,
                 minWidth: 0,
                 gap: 2
@@ -156,12 +156,12 @@ const SearchContainer: FC = (): ReactElement => {
 
             <Box
                 sx={{
-                    flex: 1,
+                    flex: { xs: "0 0 auto", lg: 1 },
                     minHeight: 0,
                     minWidth: 0,
-                    overflowY: "auto",
+                    overflowY: { xs: "visible", lg: "auto" },
                     overflowX: "hidden",
-                    overscrollBehavior: "contain",
+                    overscrollBehavior: { xs: "auto", lg: "contain" },
                     ...hiddenScrollbar
                 }}
             >
