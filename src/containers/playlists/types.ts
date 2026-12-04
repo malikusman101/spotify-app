@@ -15,4 +15,13 @@ export interface Playlist {
     imageUrl: string | null;
     durationMs: number;
     uri: string;
+  }
+
+  export type TrackSortField = "name" | "artists" | "albumName" | "durationMs";
+
+  export type SortDirection = "asc" | "desc";
+
+  export interface TrackSort {
+    field: TrackSortField | null;
+    direction: SortDirection;
   }  

@@ -1,11 +1,22 @@
 import { FC, ReactElement } from "react";
 
 
-import { Playlist, Track } from "../../types";
+import { Playlist, Track, TrackSort, TrackSortField } from "../../types";
 import TrackList from "../TrackList/TrackList";
 
-import { Avatar, Box, Divider, Typography, IconButton, Tooltip } from "@mui/material";
+import {
+    Avatar,
+    Box,
+    Divider,
+    Typography,
+    IconButton,
+    Tooltip,
+    TextField,
+    MenuItem
+} from "@mui/material";
 import { EditOutlined, QueueMusicOutlined } from "@mui/icons-material";
+import ArrowUpwardIcon from "@mui/icons-material/ArrowUpward";
+import ArrowDownwardIcon from "@mui/icons-material/ArrowDownward";
 
 const formatTotalDuration = (totalMs: number): string => {
     const totalMinutes = Math.round(totalMs / 60000);
@@ -24,6 +35,14 @@ const formatTotalDuration = (totalMs: number): string => {
     return minutes > 0 ? `${hours} hr ${minutes} min` : `${hours} hr`;
 };
 
+const SORT_FIELDS: { value: TrackSortField | ""; label: string }[] = [
+    { value: "", label: "Playlist order" },
+    { value: "name", label: "Title" },
+    { value: "artists", label: "Artist" },
+    { value: "albumName", label: "Album" },
+    { value: "durationMs", label: "Duration" }
+];
+
 interface SelectedPlaylistPanelProps {
     playlist: Playlist | null;
     tracks: Track[];
@@ -35,6 +54,8 @@ interface SelectedPlaylistPanelProps {
     onEditPlaylist: () => void;
     currentlyPlayingUri: string | null;
     isPlaying: boolean;
+    sort: TrackSort;
+    onSortChange: (sort: TrackSort) => void;
 }
 
 const SelectedPlaylistPanel: FC<SelectedPlaylistPanelProps> = ({
@@ -47,7 +68,9 @@ const SelectedPlaylistPanel: FC<SelectedPlaylistPanelProps> = ({
     onPlayTrack,
     onEditPlaylist,
     currentlyPlayingUri,
-    isPlaying
+    isPlaying,
+    sort,
+    onSortChange
 }): ReactElement => {
     if (!playlist) {
         return (
@@ -187,6 +210,73 @@ const SelectedPlaylistPanel: FC<SelectedPlaylistPanelProps> = ({
             </Box>
 
             <Divider />
+
+            {tracks.length > 0 && (
+                <Box
+                    sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 1,
+                        minWidth: 0
+                    }}
+                >
+                    <TextField
+                        select
+                        size="small"
+                        label="Sort by"
+                        value={sort.field ?? ""}
+                        onChange={(event) =>
+                            onSortChange({
+                                field:
+                                    (event.target.value as TrackSortField | "") ||
+                                    null,
+                                direction: sort.direction
+                            })
+                        }
+                        sx={{ minWidth: 150 }}
+                    >
+                        {SORT_FIELDS.map((option) => (
+                            <MenuItem key={option.value} value={option.value}>
+                                {option.label}
+                            </MenuItem>
+                        ))}
+                    </TextField>
+
+                    <Tooltip
+                        title={
+                            sort.direction === "asc"
+                                ? "Sort descending"
+                                : "Sort ascending"
+                        }
+                    >
+                        <span>
+                            <IconButton
+                                aria-label={
+                                    sort.direction === "asc"
+                                        ? "Sort descending"
+                                        : "Sort ascending"
+                                }
+                                disabled={!sort.field}
+                                onClick={() =>
+                                    onSortChange({
+                                        field: sort.field,
+                                        direction:
+                                            sort.direction === "asc"
+                                                ? "desc"
+                                                : "asc"
+                                    })
+                                }
+                            >
+                                {sort.direction === "asc" ? (
+                                    <ArrowUpwardIcon fontSize="small" />
+                                ) : (
+                                    <ArrowDownwardIcon fontSize="small" />
+                                )}
+                            </IconButton>
+                        </span>
+                    </Tooltip>
+                </Box>
+            )}
 
             <TrackList
                 tracks={tracks}
