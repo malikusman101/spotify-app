@@ -11,7 +11,8 @@ import {
 import { SagaIterator } from "redux-saga";
 
 
-import { selectAccessToken } from "../auth/selectors";
+import { selectAccessToken, selectUser } from "../auth/selectors";
+import { User } from "../auth/slice";
 import { selectPlaylistTracks, selectSelectedPlaylistId } from "./selectors";
 
 import {
@@ -45,9 +46,11 @@ interface SpotifyPlaylist {
     images: {
         url: string;
     }[];
-    items: {
+    items?: {
         total: number;
     };
+    owner?: { id: string };
+    collaborative?: boolean;
 }
 
 interface SpotifyPlaylistsResponse {
@@ -126,6 +129,7 @@ function* fetchPlaylistsSaga(): SagaIterator {
     try {
         // access token from redux
         const accessToken: string | undefined = yield select(selectAccessToken);
+        const user: User | undefined = yield select(selectUser);
 
         if (!accessToken) {
             yield put(fetchPlaylistsFailed({ message: "No access token available" }));
@@ -148,13 +152,20 @@ function* fetchPlaylistsSaga(): SagaIterator {
 
             const data = response.data;
 
+            // /me/playlists returns playlists we own AND ones we only follow.
+            const editablePlaylists = data.items.filter(
+                (playlist) =>
+                    playlist.collaborative ||
+                    (Boolean(user?.userId) &&
+                        playlist.owner?.id === user?.userId)
+            );
             // Convert Spotify objects into our application model
-            const mappedPlaylists: Playlist[] = data.items.map((playlist) => ({
+            const mappedPlaylists: Playlist[] = editablePlaylists.map((playlist) => ({
                 id: playlist.id,
                 name: playlist.name,
                 description: playlist.description ?? "",
                 imageUrl: playlist.images?.[0]?.url ?? null,
-                trackCount: playlist.items.total
+                trackCount: playlist.items?.total ?? 0
             }));
 
             playlists.push(...mappedPlaylists);
@@ -440,7 +451,7 @@ function* addTrackSaga(
             );
             return;
         }
-        
+
         const trackAlreadyExists = playlistTracks.some(
             (playlistTrack) => playlistTrack.uri === action.payload
         );
