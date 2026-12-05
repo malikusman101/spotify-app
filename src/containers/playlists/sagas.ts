@@ -2,6 +2,7 @@ import axios, { AxiosResponse } from "axios";
 
 import {
     call,
+    delay,
     put,
     select,
     takeLatest,
@@ -29,6 +30,8 @@ import {
     addTrack,
     addTrackSuccess,
     addTrackFailed,
+    resetAddTrackStatus,
+    resetRemoveTrackStatus,
     createPlaylist,
     createPlaylistSuccess,
     createPlaylistFailed,
@@ -658,6 +661,18 @@ function* updatePlaylistSaga(
     }
 }
 
+const NOTICE_TIMEOUT_MS = 4000;
+
+function* dismissAddTrackNotice(): SagaIterator {
+    yield delay(NOTICE_TIMEOUT_MS);
+    yield put(resetAddTrackStatus());
+}
+
+function* dismissRemoveTrackNotice(): SagaIterator {
+    yield delay(NOTICE_TIMEOUT_MS);
+    yield put(resetRemoveTrackStatus());
+}
+
 export default function* playlistsSaga(): SagaIterator {
     yield takeLatest(fetchPlaylists.type, fetchPlaylistsSaga);
     yield takeLatest(selectPlaylist.type, selectPlaylistSaga);
@@ -669,4 +684,14 @@ export default function* playlistsSaga(): SagaIterator {
 
     yield takeLatest(removeTrack.type, removeTrackSaga);
     yield takeLeading(addTrack.type, addTrackSaga);
+
+    yield takeLatest(
+        [addTrackSuccess.type, addTrackFailed.type],
+        dismissAddTrackNotice
+    );
+
+    yield takeLatest(
+        [removeTrackSuccess.type, removeTrackFailed.type],
+        dismissRemoveTrackNotice
+    );
 }

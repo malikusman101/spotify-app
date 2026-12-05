@@ -117,7 +117,7 @@ const TrackList: FC<TrackListProps> = ({
                     m: 0,
                     display: "flex",
                     flexDirection: "column",
-                    gap: 1
+                    gap: 0.5
                 }}
             >
                 {tracks.map((track, index) => {
@@ -139,13 +139,14 @@ const TrackList: FC<TrackListProps> = ({
                                     minWidth: 0,
                                     boxSizing: "border-box",
                                     p: { xs: 1, sm: 1.25 },
+                                    borderRadius: 2,
                                     borderColor: isCurrentTrack
                                         ? "primary.main"
-                                        : "divider",
-                                    borderWidth: isCurrentTrack ? 2 : 1,
+                                        : "transparent",
+                                    borderWidth: 1,
                                     bgcolor: isCurrentTrack
                                         ? "action.selected"
-                                        : "background.paper",
+                                        : "transparent",
                                     transition:
                                         "background-color 150ms ease, border-color 150ms ease",
                                     "&:hover": {
