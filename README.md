@@ -2,6 +2,9 @@
 
 A simplified Spotify client built with React, TypeScript, Redux Toolkit and redux-saga.
 
+The UI is MUI, chosen so the time went into behaviour and state rather than rebuilding dialogs,
+inputs and a theme from scratch.
+
 ## What's implemented
 
 All five mandatory features:
