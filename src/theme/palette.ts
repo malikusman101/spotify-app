@@ -23,7 +23,7 @@ export const getPalette = (mode: PaletteMode) => {
             primary: isDark ? "#F5F5F5" : "#171717",
             secondary: isDark ? "#B3B3B3" : "#62666A"
         },
-        divider: isDark ? "#303030" : "#E5E7EB",
+        divider: isDark ? "#282828" : "#E8EAED",
         error: {
             main: isDark ? "#F87171" : "#D32F2F"
         },
@@ -32,12 +32,16 @@ export const getPalette = (mode: PaletteMode) => {
         },
         action: {
             hover: isDark
-                ? "rgba(255,255,255,0.06)"
-                : "rgba(0,0,0,0.04)",
+                ? "rgba(255,255,255,0.055)"
+                : "rgba(0,0,0,0.035)",
             selected: isDark
                 ? "rgba(29,185,84,0.16)"
                 : "rgba(29,185,84,0.10)",
-            disabledBackground: isDark ? "#292929" : "#E5E7EB"
+            focus: isDark
+                ? "rgba(29,185,84,0.22)"
+                : "rgba(29,185,84,0.14)",
+            disabled: isDark ? "#5A5A5A" : "#A8ACB1",
+            disabledBackground: isDark ? "#242424" : "#EDEFF2"
         }
     };
 };

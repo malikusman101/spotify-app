@@ -4,14 +4,15 @@ import { useDispatch, useSelector } from "react-redux";
 import {
     Box,
     Button,
-    Drawer
+    Drawer,
+    alpha
 } from "@mui/material";
 
 import LibraryMusicIcon from "@mui/icons-material/LibraryMusic";
 
 import { AppDispatch } from "../../store/store";
 import { RequestStatus } from "../../types/requests";
-import { hiddenScrollbar } from "../../theme/theme";
+import { hiddenScrollbar, surfaceShadow } from "../../theme/theme";
 
 import SearchContainer from "../search/SearchContainer";
 
@@ -100,6 +101,19 @@ const currentlyPlayingUri = currentlyPlayingTrack?.uri ?? null;
         typeof rawUpdatePlaylistError === "string"
             ? rawUpdatePlaylistError
             : undefined;
+
+    const removeTrackNotice =
+        removeTrackStatus === RequestStatus.SUCCESS
+            ? {
+                severity: "success" as const,
+                message: "Track removed from the playlist."
+            }
+            : removeTrackStatus === RequestStatus.ERROR
+                ? {
+                    severity: "error" as const,
+                    message: removeTrackError ?? "Could not remove the track."
+                }
+                : undefined;
 
     const [dialogMode, setDialogMode] = useState<DialogMode>(null);
     const [isLibraryDrawerOpen, setIsLibraryDrawerOpen] = useState(false);
@@ -305,7 +319,7 @@ const currentlyPlayingUri = currentlyPlayingTrack?.uri ?? null;
                 }}
             >
                 <Box
-                    sx={{
+                    sx={(theme) => ({
                         display: { xs: "none", md: "block" },
                         alignSelf: { md: "start", lg: "stretch" },
                         maxHeight: { md: "70dvh", lg: "none" },
@@ -313,18 +327,19 @@ const currentlyPlayingUri = currentlyPlayingTrack?.uri ?? null;
                         minHeight: 0,
                         border: 1,
                         borderColor: "divider",
-                        borderRadius: 2,
-                        bgcolor: "background.paper",
+                        borderRadius: 3,
+                        bgcolor: alpha(theme.palette.background.paper, 0.74),
+                        boxShadow: surfaceShadow(theme.palette.mode),
                         overflowY: "auto",
                         overflowX: "hidden",
                         ...hiddenScrollbar
-                    }}
+                    })}
                 >
                     {sidebar}
                 </Box>
 
                 <Box
-                    sx={{
+                    sx={(theme) => ({
                         display: "flex",
                         flexDirection: "column",
                         minWidth: 0,
@@ -335,20 +350,24 @@ const currentlyPlayingUri = currentlyPlayingTrack?.uri ?? null;
                         },
                         border: { xs: 0, md: 1 },
                         borderColor: "divider",
-                        borderRadius: { xs: 0, md: 2 },
+                        borderRadius: { xs: 0, md: 3 },
                         bgcolor: {
                             xs: "transparent",
-                            md: "background.paper"
+                            md: alpha(theme.palette.background.paper, 0.74)
+                        },
+                        boxShadow: {
+                            xs: "none",
+                            md: surfaceShadow(theme.palette.mode)
                         },
                         p: { xs: 0, md: 2, lg: 3 },
                         overflow: { xs: "visible", lg: "hidden" }
-                    }}
+                    })}
                 >
                     <SearchContainer />
                 </Box>
 
                 <Box
-                    sx={{
+                    sx={(theme) => ({
                         minWidth: 0,
                         minHeight: 0,
                         height: {
@@ -362,8 +381,9 @@ const currentlyPlayingUri = currentlyPlayingTrack?.uri ?? null;
                         },
                         border: 1,
                         borderColor: "divider",
-                        borderRadius: 2,
-                        bgcolor: "background.paper",
+                        borderRadius: 3,
+                        bgcolor: alpha(theme.palette.background.paper, 0.74),
+                        boxShadow: surfaceShadow(theme.palette.mode),
                         p: { xs: 2, sm: 3 },
                         overflowY: {
                             xs: "visible",
@@ -371,7 +391,7 @@ const currentlyPlayingUri = currentlyPlayingTrack?.uri ?? null;
                         },
                         overflowX: "hidden",
                         ...hiddenScrollbar
-                    }}
+                    })}
                 >
                     <SelectedPlaylistPanel
                         playlist={selectedPlaylist}
@@ -382,10 +402,9 @@ const currentlyPlayingUri = currentlyPlayingTrack?.uri ?? null;
                         error={
                             tracksStatus === RequestStatus.ERROR
                                 ? tracksError
-                                : removeTrackStatus === RequestStatus.ERROR
-                                    ? removeTrackError
-                                    : undefined
+                                : undefined
                         }
+                        notice={removeTrackNotice}
                         isRemoving={
                             removeTrackStatus === RequestStatus.PENDING
                         }

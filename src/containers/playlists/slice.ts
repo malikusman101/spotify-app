@@ -147,6 +147,16 @@ const playlistsSlice = createSlice({
             state.addTrackError = undefined;
         },
 
+        resetAddTrackStatus: (state) => {
+            state.addTrackStatus = RequestStatus.IDLE;
+            state.addTrackError = undefined;
+        },
+
+        resetRemoveTrackStatus: (state) => {
+            state.removeTrackStatus = RequestStatus.IDLE;
+            state.removeTrackError = undefined;
+        },
+
         addTrackFailed: (state, action: PayloadAction<ErrorPayload>) => {
             state.addTrackStatus = RequestStatus.ERROR;
             state.addTrackError = action.payload.message;
@@ -278,6 +288,8 @@ export const {
     addTrack,
     addTrackSuccess,
     addTrackFailed,
+    resetAddTrackStatus,
+    resetRemoveTrackStatus,
     createPlaylist,
     createPlaylistSuccess,
     createPlaylistFailed,

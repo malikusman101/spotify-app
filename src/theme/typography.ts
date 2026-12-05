@@ -21,15 +21,29 @@ export const typography: TypographyVariantsOptions = {
     },
     h4: {
         fontSize: "1.25rem",
-        fontWeight: 700
+        fontWeight: 700,
+        lineHeight: 1.3,
+        letterSpacing: "-0.02em"
     },
     h5: {
-        fontSize: "1.125rem",
-        fontWeight: 600
+        fontSize: "1.0625rem",
+        fontWeight: 650,
+        lineHeight: 1.3,
+        letterSpacing: "-0.015em",
+        "@media (min-width:600px)": {
+            fontSize: "1.25rem"
+        }
     },
     h6: {
         fontSize: "1rem",
-        fontWeight: 600
+        fontWeight: 600,
+        lineHeight: 1.35,
+        letterSpacing: "-0.01em"
+    },
+    subtitle2: {
+        fontSize: "0.8125rem",
+        fontWeight: 600,
+        letterSpacing: "0.01em"
     },
     button: {
         textTransform: "none",
@@ -41,6 +55,11 @@ export const typography: TypographyVariantsOptions = {
     },
     body2: {
         fontSize: "0.875rem",
-        lineHeight: 1.5
+        lineHeight: 1.55
+    },
+    caption: {
+        fontSize: "0.78125rem",
+        lineHeight: 1.45,
+        letterSpacing: "0.01em"
     }
 };

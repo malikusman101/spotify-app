@@ -5,6 +5,7 @@ import { Playlist, Track, TrackSort, TrackSortField } from "../../types";
 import TrackList from "../TrackList/TrackList";
 
 import {
+    Alert,
     Avatar,
     Box,
     Divider,
@@ -56,6 +57,7 @@ interface SelectedPlaylistPanelProps {
     isPlaying: boolean;
     sort: TrackSort;
     onSortChange: (sort: TrackSort) => void;
+    notice?: { severity: "success" | "error"; message: string };
 }
 
 const SelectedPlaylistPanel: FC<SelectedPlaylistPanelProps> = ({
@@ -70,7 +72,8 @@ const SelectedPlaylistPanel: FC<SelectedPlaylistPanelProps> = ({
     currentlyPlayingUri,
     isPlaying,
     sort,
-    onSortChange
+    onSortChange,
+    notice
 }): ReactElement => {
     if (!playlist) {
         return (
@@ -208,6 +211,16 @@ const SelectedPlaylistPanel: FC<SelectedPlaylistPanelProps> = ({
                     </IconButton>
                 </Tooltip>
             </Box>
+
+            {notice && (
+                <Alert
+                    severity={notice.severity}
+                    role={notice.severity === "error" ? "alert" : "status"}
+                    sx={{ flexShrink: 0 }}
+                >
+                    {notice.message}
+                </Alert>
+            )}
 
             <Divider />
 

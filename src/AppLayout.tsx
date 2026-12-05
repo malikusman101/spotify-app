@@ -7,7 +7,8 @@ import {
     IconButton,
     Tooltip,
     Typography,
-    PaletteMode
+    PaletteMode,
+    alpha
 } from "@mui/material";
 
 import LightModeIcon from "@mui/icons-material/LightMode";
@@ -32,22 +33,30 @@ const AppLayout: FC<AppLayoutProps> = ({
                 minHeight: "100dvh",
                 display: "flex",
                 flexDirection: "column",
-                bgcolor: "background.default",
+                bgcolor: "transparent",
                 color: "text.primary"
             }}
         >
             <Box
                 component="header"
-                sx={{
+                sx={(theme) => ({
+                    position: "sticky",
+                    top: 0,
+                    zIndex: 11,
                     minHeight: 64,
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
                     px: { xs: 2, md: 4 },
+                    pt: "env(safe-area-inset-top)",
                     borderBottom: 1,
                     borderColor: "divider",
-                    bgcolor: "background.paper"
-                }}
+                    bgcolor: "background.paper",
+                    "@supports (backdrop-filter: blur(12px))": {
+                        bgcolor: alpha(theme.palette.background.paper, 0.72),
+                        backdropFilter: "saturate(180%) blur(14px)"
+                    }
+                })}
             >
                 <Typography
                     component="span"
@@ -106,14 +115,19 @@ const AppLayout: FC<AppLayoutProps> = ({
             <Box
                 component="footer"
                 aria-label="Music player"
-                sx={{
+                sx={(theme) => ({
                     position: "sticky",
                     bottom: 0,
                     zIndex: 10,
                     borderTop: 1,
                     borderColor: "divider",
-                    bgcolor: "background.paper"
-                }}
+                    bgcolor: "background.paper",
+                    pb: "env(safe-area-inset-bottom)",
+                    "@supports (backdrop-filter: blur(12px))": {
+                        bgcolor: alpha(theme.palette.background.paper, 0.86),
+                        backdropFilter: "saturate(180%) blur(12px)"
+                    }
+                })}
             >
                 <PlayerContainer />
             </Box>
