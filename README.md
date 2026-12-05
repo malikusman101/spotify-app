@@ -1,95 +1,184 @@
-# AppTweak Frontend challenge (boilerplate)
+# Soundspace — AppTweak Frontend Challenge
 
-## Introduction
+A simplified Spotify client built with React, TypeScript, Redux Toolkit and redux-saga.
 
-To evaluate your programming skills, we would like to share a fun challenge with you! The main goal will be to create a **simplified version of the Spotify UI using client-side React**. For this, you will have to use the Spotify API (see setup instructions below) to fetch and edit data and update the UI accordingly.
+## What's implemented
 
-## Description of the features
+All five mandatory features:
 
-For this particular Spotify version, we want to let our users create new Playlists and add tracks to them. Every feature listed below is **mandatory** and should be implemented as part of this challenge.
+- Create a playlist with a name and optional description
+- Select a playlist and see its tracks
+- Search for tracks and browse the results
+- Add a search result to the selected playlist
+- Remove a track from a playlist
 
-As a user (currently logged in):
+And these extras, each on its own branch:
 
-* I should be able to create a new playlist and specify a name and optionally a description.
-* I should be able to select an existing playlist and display its content (every track added to it).
-* I should be able to perform a search for any tracks and consult the search results.
-* I should be able to add any search results in the currently selected playlist.
-* I should be able to remove a given track from a playlist.
+- Web Playback SDK player: play/pause, next/previous, seek, volume. Needs a Premium account.
+- Edit a playlist's name and description
+- Delete a playlist, behind a confirmation dialog
+- Dark and light mode, remembered in `localStorage`
+- Paginated search with a debounced input and de-duplicated results
+- Responsive layout: one column on phones, separate scrolling panes on desktop
+- Duplicate-track guard, which rejects the add before any request goes out
+- Sort the track list by title, artist, album or duration, either direction
 
-*To help you design the app, we provide you with some low-fidelity wireframes. We ask you to respect the placement of each element and to polish the final rendering in order to improve the final result.*
+## Auth
 
-Here is the link to the Spotify documentation where you will find all the technical information needed to tackle this challenge: https://developer.spotify.com/documentation/web-api.
 
-### Nice to have
+The refresh token didn't work, though, so I fixed three things:
 
-If you want more opportunities to show us your personal touch and technical skills, you are welcome to add extra features. Here are a few ideas:
-
-* Edit a playlist's details.
-* Sort the tracks by name, artist, duration, and so on (every track's field).
-* Reorder tracks within a given playlist.
-* Display additional track information (bars, beats, sections, segments, … )
-* Dark / light mode toggle.
-* Want to do even more? Please feel free to surprise us! ;-)
-
-## Requirements
-
-To carry out this project, we ask you to use the following:
-
-* React with function components,
-* TypeScript,
-* Redux state management with [redux-toolkit](https://redux-toolkit.js.org/), and [redux-sagas](https://redux-saga.js.org/) for side effects,
-* Track your work in a Git repository. **Note**: We will ask you to share that repository with us when you are done.
-
-To polish the UX and UI, feel free to add any third-party library that suits your needs. This is not required however, and we will judge the output fairly regardless.
-
-### AI / LLM Usage Policy
-
-You may use AI tools as you implement your solution, but you must use them responsibly and transparently.
-
-To help us evaluate your work, **we ask you to document your use of AI tools in your repository or in your email when you send us the case**, stating which tools you used and for what purposes and aspects of your project you used them.
-
-When we review the case with you, we will evaluate your ability to own and challenge the delivered solution without AI assistance.
+- Spotify doesn't always return a new `refresh_token` on a refresh, and `storeToken` wrote the field
+  unconditionally. `localStorage` ended up holding the string `"undefined"`.
+- The new token was written to `localStorage` but never put into Redux, which is where every saga
+  reads it from. The app worked for an hour, then 401'd until you reloaded.
+- A failed refresh left `expires_at` in the past, which made the retry delay zero and spun a loop.
+  It now reports failure and sends you back through login.
 
 ## Setup
 
-You will need a Spotify API key for this project. If you already have a personal Spotify Premium account or a trial account, read on. Otherwise, please reach out to us and we will provide you with a temporary Client ID of our own.
+Create `.env.local` in the project root:
 
-To get started, here are the instructions you need to follow:
+```
+HOST=127.0.0.1
+REACT_APP_SPOTIFY_CLIENT_ID=<your Spotify client id>
+```
 
-1. In the Spotify developer dashboard, create a new Application: https://developer.spotify.com/dashboard
-2. Copy your Client ID into the environment variable (`REACT_APP_SPOTIFY_CLIENT_ID`) to a file named `.env.local` in the project’s root. We created the boilerplate with [Create React App](https://github.com/facebook/create-react-app) which uses [dotenv](https://www.npmjs.com/package/dotenv) to load these additional environment variables into your app.
-3. Don’t forget to set up the redirect URI in your app settings on the Spotify developer dashboard.
+The redirect URI is `http://127.0.0.1:3000`, set in `containers/auth/utils.ts`. It needs to be
+registered in the Spotify dashboard for whichever client ID you use.
 
-This boilerplate is already set up to authenticate to the Spotify API using the "Authorization Code with PKCE" flow. You are welcome to make changes to the auth code (nothing is off-bounds!), but it should in principle work fine without your intervention.
+## Running the project
 
-## Timing & how to get help
+```bash
+corepack enable        # if you don't already have yarn
+yarn
+yarn start             # http://127.0.0.1:3000
+```
 
-We will give you a **time limit** to send us your code. If you finish it before, that's perfect!
+```bash
+yarn build             # production build
+yarn format            # prettier over src
+yarn test              # 24 tests
+```
 
-If you want, we can organize a meeting of 15-30 minutes during the allotted time to answer your questions
+## Architecture
 
-Our culture at AppTweak is defined by four values, which include "Learn" and "Play". We learn from each other and thrive to develop new skills and ourselves. And we know there isn't one best way of doing things, which is why we also like to explore. So we value people asking for help when they don’t know, and trying new ideas.
+Each feature is a container that owns its own state, side effects, selectors and types:
 
-Therefore, if something is not clear, if you are stuck or have a question about the direction to take, **really do not hesitate to reach out to your designated person of contact by email**.
+```
+src/
+├── containers/
+│   ├── auth/           from the boilerplate; I only fixed token refresh
+│   ├── playlists/      playlists, selected playlist, tracks
+│   ├── search/         track search and pagination
+│   └── player/         Web Playback SDK integration
+├── store/              from the boilerplate; I registered each new slice and saga
+├── theme/              MUI theme, palette, typography
+└── types/              shared request and status types
+```
 
-Finally, in order to share your final work with us, push it to a **public repository** on GitHub, GitLab, Bitbucket or another code forge. Once done, you can share the link to your repository with us so we can start to review your code.
+They all have the same internal shape:
 
-## Wireframes
+```
+slice.ts        actions and synchronous state transitions
+sagas.ts        all side effects
+selectors.ts    memoised reads via createSelector
+types.ts        API response shapes and the local domain model
+components/     presentational, props only
+```
 
-The wireframes will be sent separately.
+Work went one feature per branch, fifteen branches merged through their own pull requests:
 
-## How to run this project?
+```
+feat/spotify-playlist-fetching      playlists slice, saga, selectors, fetching
+feat/playlist-tracks                track list, remove track
+feat/search-add-song                paginated search, add to playlist
+feat/add-playlist                   create playlist
+feat/remove-playlist                delete playlist
+feat/theme-update                   theme, dark and light mode
+feature/music-player                Web Playback SDK player
+feat/edit-playlist                  edit details, play/pause from lists
+feat/sort-selected-playlist-track   sort the track list
+Bug/refresh-token-loop              undefined refresh token
+fix/refresh-token                   refresh retry loop
+fix/prevent-duplicate-tracks        duplicate-track guard
+fix/get-owner-playlist              only playlists the user can modify
+fix/responsive-screen               responsive layout
+fix/quick-fixes                     playlist header, search input spacing
+```
 
-The project uses Yarn Classic as its package manager. We recommend setting it up through corepack. In recent Node.js releases, corepack itself must be installed first with `npm install -g corepack`. Then, run `corepack enable` to make Yarn available, and run `yarn` to install dependencies.
+The `feat/` and `fix/` split is how the work actually went: build something, use it, then fix what
+using it turned up.
 
-In the project directory, you can then run
+## Spotify API notes
 
-### `yarn start`
+Spotify reworked the playlist endpoints in February 2026 and this app targets the current API. Worth
+knowing, because most tutorials and client libraries still show the old shapes:
 
-which runs the app in the development mode.
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+- Playlist contents come from `GET /playlists/{id}/items`. `/tracks` is gone.
+- Entries are `items[].item`, not `items[].track`.
+- Add and remove are `POST` and `DELETE /playlists/{id}/items`.
+- Removing a playlist from the library is `DELETE /me/library` with a URI, since
+  `DELETE /playlists/{id}/followers` was removed.
+- The playlist object has `items.total` where it used to have `tracks.total`.
 
-The page will reload if you make edits.
-You will also see any lint errors in the console.
+## AI tool usage
 
-The React app is built and run using Create React App. You can learn more about it in the [Create React App documentation](https://create-react-app.dev/docs/getting-started/).
+I used AI to go faster
+through the parts that are typing rather than thinking. The tool was Claude.
+
+What I decided myself: the folder structure, which container each feature belonged in, what state
+each slice needed, and where the line between a saga and a component sits. I track one request
+status per operation rather than one per slice, so a failed "add" can't put the playlist list into
+an error state. Spotify's payloads get mapped to my own types at the saga boundary. The sorted track
+list is derived in a selector instead of being stored.
+
+I also chose the saga effect for every operation by hand:
+
+- Search uses `takeLatest` with a `delay`, so a new keystroke cancels the pending task before its
+  request is sent. That covers debouncing and stale responses with one mechanism.
+- Pagination uses `takeLeading`, so a double-click can't fetch the same page twice.
+- Remove-track can't use `takeLatest`, or deleting two tracks quickly cancels the first mid-flight.
+
+The defaults would have been wrong in all three places. Using the app is what told me that.
+
+Where AI saved real time: scaffolding slices with their many status fields, writing TypeScript
+interfaces for Spotify's responses, first drafts of sagas, MUI markup and `sx` styling, and working
+out what changed in February 2026 and why some calls returned 403. That last one was the biggest
+saving, since most of the documentation I found first described the old API.
+
+Where I had to fix it afterwards, all of which came from running the app rather than reading the
+code:
+
+- The search reducer trimmed the query before storing it, while the input was controlled by that
+  same value, so every space was erased as you typed it. Multi-word searches were impossible. The
+  fix is to normalise where the value is used, not where it's stored.
+- The sidebar track count read Spotify's `items.total`, which updates lazily, so it disagreed with
+  the visible list after an add or remove. It has to come from the array already fetched.
+- Adding `owner` and `collaborative` to a TypeScript interface does nothing at runtime, because
+  interfaces are erased at compile time. The filter had to be real code in the saga.
+
+Happy to walk through any file and explain why it's written the way it is.
+
+## Tests
+
+`yarn test` passes: 24 tests across 5 files, aimed at the logic rather than the markup.
+
+- `playlists/slice.test.ts`: switching playlists clears the old tracks, the sort choice is stored
+  without touching the track list, and the add and remove statuses go pending, done, then idle
+- `playlists/selectors.test.ts`: every sort field, case treated as one alphabet, "Track 2" before
+  "Track 10", descending as the exact reverse of ascending, and state never reordered
+- `playlists/sagas.test.ts`: `addTrackSaga` stepped one yield at a time, covering each guard, the
+  happy path, and what a thrown error becomes
+- `search/slice.test.ts`: spaces survive in the query
+- `App.test.tsx`: the app mounts without crashing
+
+
+## Requirements checklist
+
+- React with function components: throughout
+- TypeScript: `tsc --noEmit` passes clean
+- Redux Toolkit: one slice per feature
+- redux-saga: all side effects
+- Git repository with tracked work: 15 branches via pull requests
+- AI usage documented: above
