@@ -425,7 +425,7 @@ function requestAddPlaylistItem(
 }
 
 
-function* addTrackSaga(
+export function* addTrackSaga(
     action: ReturnType<typeof addTrack>
 ): SagaIterator {
     try {
