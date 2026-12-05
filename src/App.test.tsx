@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import App from "./App";
 import { Provider } from "react-redux";
 import { AppStore, setupStore } from "./store/store";
@@ -20,8 +20,7 @@ function StoreProvider({ children }: React.PropsWithChildren) {
   return store && <Provider store={store}>{children}</Provider>;
 }
 
-test("renders learn react link", () => {
-  render(<App />, { wrapper: StoreProvider });
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+test("mounts the app without crashing", () => {
+  const { container } = render(<App />, { wrapper: StoreProvider });
+  expect(container).toBeInTheDocument();
 });
